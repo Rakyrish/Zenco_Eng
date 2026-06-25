@@ -24,12 +24,6 @@ const services = [
     href: '/services/engineering-consultation',
   },
   {
-    icon: Cpu,
-    title: 'Industrial Automation',
-    desc: 'PLC programming, SCADA systems, VFD configuration, and smart factory integration solutions.',
-    href: '/services/industrial-automation',
-  },
-  {
     icon: ClipboardCheck,
     title: 'Equipment Inspection',
     desc: 'Condition assessments, NDT testing, and compliance inspections for regulatory and insurance requirements.',

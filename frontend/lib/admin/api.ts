@@ -177,6 +177,33 @@ export async function getAdminBlogCategories(): Promise<AdminBlogCategory[]> {
   return data.results
 }
 
+export async function generateAiBlogPost(topic: string, image?: File): Promise<AdminBlogPost> {
+  const formData = new FormData()
+  formData.append('topic', topic)
+  if (image) formData.append('image', image)
+  return adminUpload<AdminBlogPost>('/blog/admin/generate-ai/', formData)
+}
+
+export async function auditBlogPostQuality(id: string): Promise<AdminBlogPost> {
+  return adminFetch<AdminBlogPost>(`/blog/admin/${id}/audit-quality/`, { method: 'POST' })
+}
+
+export async function getBlogAnalytics(): Promise<any> {
+  return adminFetch<any>('/blog/admin/analytics/')
+}
+
+export async function uploadBlogContentImage(id: string, file: File, caption?: string): Promise<any> {
+  const formData = new FormData()
+  formData.append('image', file)
+  if (caption) formData.append('caption', caption)
+  return adminUpload<any>(`/blog/admin/${id}/upload-image/`, formData)
+}
+
+export async function getAdminServices(): Promise<any[]> {
+  const res = await adminFetch<any>('/services/')
+  return Array.isArray(res) ? res : (res.results || [])
+}
+
 // ─── Inquiries ────────────────────────────────────────────────────────────
 export async function getAdminInquiries(p?: {
   search?: string

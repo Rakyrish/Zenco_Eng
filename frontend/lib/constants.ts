@@ -122,7 +122,6 @@ export const NAV_LINKS = [
       { label: 'Equipment Installation', href: '/services/equipment-installation' },
       { label: 'Maintenance & Repair', href: '/services/maintenance-repair' },
       { label: 'Engineering Consultation', href: '/services/engineering-consultation' },
-      { label: 'Industrial Automation', href: '/services/industrial-automation' },
       { label: 'Equipment Inspection', href: '/services/equipment-inspection' },
       { label: 'Spare Parts Supply', href: '/services/spare-parts-supply' },
     ],

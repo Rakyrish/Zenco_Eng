@@ -63,9 +63,14 @@ export default function AdminBlogPage() {
           <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Blog Posts</h1>
           <p className="text-sm text-gray-500 mt-0.5">{filtered.length} post{filtered.length !== 1 ? 's' : ''}</p>
         </div>
-        <Link href="/admin/blog/new" className="flex items-center gap-2 bg-[#0C094D] hover:bg-[#1a1760] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
-          <Plus size={16} /> New Post
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/admin/blog/analytics" className="flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors dark:bg-gray-800 dark:text-white dark:border-gray-700 dark:hover:bg-gray-700">
+            <Star size={16} className="text-amber-500" /> Blog Analytics
+          </Link>
+          <Link href="/admin/blog/new" className="flex items-center gap-2 bg-[#0C094D] hover:bg-[#1a1760] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            <Plus size={16} /> New Post
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -93,7 +98,7 @@ export default function AdminBlogPage() {
               <tr className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800">
                 <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Post</th>
                 <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Author</th>
+                <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Quality</th>
                 <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Views</th>
                 <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Published</th>
                 <th className="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
@@ -127,7 +132,21 @@ export default function AdminBlogPage() {
                       </span>
                     ) : <span className="text-xs text-gray-400">—</span>}
                   </td>
-                  <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-400">{post.author_name}</td>
+                  <td className="px-5 py-4">
+                    {post.quality_score ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-12 bg-gray-200 dark:bg-gray-700 h-1.5 rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full ${post.quality_score >= 85 ? 'bg-green-500' : post.quality_score >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                            style={{ width: `${post.quality_score}%` }} />
+                        </div>
+                        <span className="text-xs font-semibold tabular-nums text-gray-700 dark:text-gray-300">
+                          {Math.round(post.quality_score)}/100
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-400">Not Audited</span>
+                    )}
+                  </td>
                   <td className="px-5 py-4 text-sm font-semibold text-gray-700 dark:text-gray-300 tabular-nums">
                     {post.views_count.toLocaleString()}
                   </td>

@@ -4,6 +4,7 @@ Blog / Insights models for Zenco Systems Ltd – Engineering Division
 from django.db import models
 from django.utils.text import slugify
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 import uuid
 import math
 
@@ -31,6 +32,13 @@ class BlogCategory(models.Model):
 
 
 class BlogPost(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('scheduled', 'Scheduled'),
+        ('published', 'Published'),
+        ('archived', 'Archived'),
+    ]
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=280, unique=True, blank=True)
@@ -52,13 +60,24 @@ class BlogPost(models.Model):
     tags = models.JSONField(default=list, blank=True,
         help_text='["preventive maintenance", "industrial pumps", ...]')
 
+    # Advanced Content Automation Fields
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    scheduled_publish_time = models.DateTimeField(null=True, blank=True)
+    quality_score = models.FloatField(null=True, blank=True)
+    quality_report = models.JSONField(default=dict, blank=True)
+    faq_data = models.JSONField(default=list, blank=True, help_text='[{"question": "...", "answer": "..."}]')
+
+    # Relationships to Products and Services
+    related_products = models.ManyToManyField('products.Product', blank=True, related_name='blog_posts')
+    related_services = models.ManyToManyField('services.Service', blank=True, related_name='blog_posts')
+
     # SEO
     seo_title = models.CharField(max_length=70, blank=True)
     seo_description = models.CharField(max_length=160, blank=True)
     canonical_url = models.URLField(blank=True)
     og_image = models.ImageField(upload_to='blog/og/', blank=True, null=True)
 
-    # Status
+    # Status (backward compatible / index optimized)
     is_published = models.BooleanField(default=False)
     is_featured = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
@@ -74,6 +93,7 @@ class BlogPost(models.Model):
         indexes = [
             models.Index(fields=['slug']),
             models.Index(fields=['is_published', '-published_at']),
+            models.Index(fields=['status']),
             models.Index(fields=['is_featured']),
             models.Index(fields=['is_deleted']),
         ]
@@ -96,6 +116,15 @@ class BlogPost(models.Model):
             self.seo_description = (self.excerpt or self.content or "")[:160]
         if not self.canonical_url:
             self.canonical_url = f"http://zencoengineering.com/blog/{self.slug}"
+
+        # Keep is_published synced with status
+        if self.status == 'published':
+            self.is_published = True
+            if not self.published_at:
+                self.published_at = timezone.now()
+        else:
+            self.is_published = False
+
         super().save(*args, **kwargs)
 
     @property
@@ -103,3 +132,17 @@ class BlogPost(models.Model):
         """Estimated reading time in minutes."""
         word_count = len(self.content.split())
         return max(1, math.ceil(word_count / 200))
+
+
+class BlogImage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='content_images')
+    image = models.ImageField(upload_to='blog/content/')
+    caption = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Image for {self.post.title}"

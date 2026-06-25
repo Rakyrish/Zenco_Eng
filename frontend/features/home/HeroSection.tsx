@@ -33,12 +33,12 @@ export default function HeroSection() {
       <div className="container-xl relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
         {/* ── Left Content ── */}
-        <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
+        <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
           {/* Live badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/25 bg-accent/10 text-accent text-xs font-bold uppercase tracking-widest animate-fade-in">
+          {/* <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/25 bg-accent/10 text-accent text-xs font-bold uppercase tracking-widest animate-fade-in">
             <span className="flex h-2 w-2 rounded-full bg-accent animate-ping" />
             Leading Engineering Equipment Supplier — {SITE_CONFIG.serviceArea}
-          </div>
+          </div> */}
 
           {/* Main headline */}
           <h1 className="font-display text-4xl md:text-5xl lg:text-display-lg text-white leading-tight tracking-tight animate-fade-up animate-delay-100">

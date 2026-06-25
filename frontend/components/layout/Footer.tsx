@@ -161,105 +161,106 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Product Categories */}
-          <div>
-            <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-5">
-              Product Categories
-            </h3>
-            <ul className="space-y-2.5">
-              {categories.filter(cat => cat.product_count > 0).map(cat => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/products/category/${cat.slug}`}
-                    className="flex items-center gap-2 text-sm hover:text-accent transition-colors group"
-                  >
-                    <ChevronRight
-                      size={14}
-                      className="text-accent/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all"
-                    />
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+
+        {/* Product Categories */}
+        <div>
+          <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-5">
+            Product Categories
+          </h3>
+          <ul className="space-y-2.5">
+            {categories.filter(cat => cat.product_count > 0).map(cat => (
+              <li key={cat.slug}>
+                <Link
+                  href={`/products/category/${cat.slug}`}
+                  className="flex items-center gap-2 text-sm hover:text-accent transition-colors group"
+                >
+                  <ChevronRight
+                    size={14}
+                    className="text-accent/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+                  />
+                  {cat.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Quick Links */}
+        <div>
+          <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-5">
+            Quick Links
+          </h3>
+          <ul className="space-y-2.5">
+            {[
+              { label: 'About Us', href: '/about' },
+              { label: 'Products', href: '/products' },
+              { label: 'Our Services', href: '/services' },
+              { label: 'Industries Served', href: '/industries' },
+              { label: 'Blog & Insights', href: '/blog' },
+              { label: 'FAQs', href: '/faqs' },
+              { label: 'Contact Us', href: '/contact' },
+              { label: 'Request a Quote', href: '/contact?type=quote' },
+            ].map(link => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="flex items-center gap-2 text-sm hover:text-accent transition-colors group"
+                >
+                  <ChevronRight
+                    size={14}
+                    className="text-accent/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+                  />
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Certifications */}
+        <div>
+          <div className=" bg-accent/10 border border-accent/20 rounded-xl p-4">
+            <p className="text-white font-semibold text-sm mb-1">Need Help?</p>
+            <p className="text-white/60 text-xs mb-3">
+              Our team is ready to assist you with any equipment requirements.
+            </p>
+            <Link
+              href="/contact"
+              className="flex items-center gap-2 text-accent text-xs font-semibold hover:underline"
+            >
+              Contact Us <ArrowRight size={12} />
+            </Link>
+            <a
+              href={whatsappHref(undefined, 'footer inquiry')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex items-center gap-2 text-green-400 text-xs font-semibold hover:underline"
+            >
+              <MessageCircle size={12} />
+              WhatsApp Sales
+            </a>
           </div>
-
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-5">
-              Quick Links
-            </h3>
-            <ul className="space-y-2.5">
-              {[
-                { label: 'About Us', href: '/about' },
-                { label: 'Products', href: '/products' },
-                { label: 'Our Services', href: '/services' },
-                { label: 'Industries Served', href: '/industries' },
-                { label: 'Blog & Insights', href: '/blog' },
-                { label: 'FAQs', href: '/faqs' },
-                { label: 'Contact Us', href: '/contact' },
-                { label: 'Request a Quote', href: '/contact?type=quote' },
-              ].map(link => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="flex items-center gap-2 text-sm hover:text-accent transition-colors group"
-                  >
-                    <ChevronRight
-                      size={14}
-                      className="text-accent/50 group-hover:text-accent group-hover:translate-x-0.5 transition-all"
-                    />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Certifications */}
-          <div>
-            <div className=" bg-accent/10 border border-accent/20 rounded-xl p-4">
-              <p className="text-white font-semibold text-sm mb-1">Need Help?</p>
-              <p className="text-white/60 text-xs mb-3">
-                Our team is ready to assist you with any equipment requirements.
-              </p>
-              <Link
-                href="/contact"
-                className="flex items-center gap-2 text-accent text-xs font-semibold hover:underline"
-              >
-                Contact Us <ArrowRight size={12} />
-              </Link>
-              <a
-                href={whatsappHref(undefined, 'footer inquiry')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex items-center gap-2 text-green-400 text-xs font-semibold hover:underline"
-              >
-                <MessageCircle size={12} />
-                WhatsApp Sales
-              </a>
-            </div>
-
-          </div>
-
 
         </div>
-      </div>
 
 
-      {/* Bottom Bar */}
-      <div className="border-t border-white/10">
-        <div className="container-xl px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-white/40">
-            © {year} {SITE_CONFIG.fullName}. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/45">
-            <Link href="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-accent transition-colors">Terms & Conditions</Link>
-            <a href="/sitemap.xml" className="hover:text-accent transition-colors">Sitemap</a>
-          </div>
-        </div>
       </div>
-    </footer>
+    </div>
+
+
+      {/* Bottom Bar */ }
+  <div className="border-t border-white/10">
+    <div className="container-xl px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p className="text-xs text-white/40">
+        © {year} {SITE_CONFIG.fullName}. All rights reserved.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/45">
+        <Link href="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link>
+        <Link href="/terms" className="hover:text-accent transition-colors">Terms & Conditions</Link>
+        <a href="/sitemap.xml" className="hover:text-accent transition-colors">Sitemap</a>
+      </div>
+    </div>
+  </div>
+    </footer >
   )
 }

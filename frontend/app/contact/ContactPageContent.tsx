@@ -76,7 +76,7 @@ function ContactContent() {
                 <Phone size={16} />
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Call Us</p>
+                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Call us</p>
                 <p className="text-sm font-semibold">{SITE_CONFIG.phone}</p>
               </div>
             </a>
@@ -117,28 +117,20 @@ function ContactContent() {
           </div>
         </div>
 
-        {/* Google Map Embed */}
-        <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-card aspect-video relative">
-          {SITE_CONFIG.mapEmbed ? (
-            <iframe
-              title={`${SITE_CONFIG.name} Depot Location`}
-              src={SITE_CONFIG.mapEmbed}
-              className="absolute inset-0 w-full h-full border-none"
-              allowFullScreen
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex h-full min-h-48 flex-col items-center justify-center p-6 text-center">
-              <MapPin size={28} className="text-accent" />
-              <p className="mt-3 text-sm font-bold text-primary">{SITE_CONFIG.address.city || 'Main office'}</p>
-              <p className="mt-1 text-xs leading-relaxed text-gray-500">
-                {SITE_CONFIG.address.street}, {SITE_CONFIG.address.country}
-              </p>
-            </div>
-          )}
+        <div className="bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-800 dark:to-slate-900 rounded-2xl overflow-hidden aspect-video shadow-lg">
+          <iframe
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.7835167124226!2d36.83639437452893!3d-1.304966698682638!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f1112dd3020cd%3A0x6dae4d4758c44a23!2sZenco%20Systems%20Ltd!5e0!3m2!1sen!2ske!4v1782409672943!5m2!1sen!2ske"
+          ></iframe>
         </div>
-      </div>
 
+
+      </div>
       {/* Form Card */}
       <div className="lg:col-span-8 bg-white rounded-3xl border border-gray-100 p-8 shadow-card">
         {submitted ? (

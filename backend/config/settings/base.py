@@ -199,12 +199,25 @@ CLOUDINARY_PRODUCTS_FOLDER = config('CLOUDINARY_PRODUCTS_FOLDER', default='zenco
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ─── Celery ───────────────────────────────────────────────────────────────────
+from celery.schedules import crontab
+
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/1')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Africa/Nairobi'
+
+CELERY_BEAT_SCHEDULE = {
+    'run-weekly-blog-automation-monday': {
+        'task': 'apps.blog.tasks.run_weekly_blog_automation',
+        'schedule': crontab(day_of_week='monday', hour=9, minute=0),
+    },
+    'run-weekly-blog-automation-thursday': {
+        'task': 'apps.blog.tasks.run_weekly_blog_automation',
+        'schedule': crontab(day_of_week='thursday', hour=9, minute=0),
+    },
+}
 
 # ─── Email (Resend) ──────────────────────────────────────────────────────────
 # Support both RESEND_API_KEY (standard) and RESEND_MAIL (legacy key name)

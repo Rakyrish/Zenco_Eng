@@ -122,7 +122,7 @@ export interface ProductFormData {
 
 // ── Blog ──────────────────────────────────────────────────────────────────
 
-export type BlogStatus = 'published' | 'draft' | 'scheduled'
+export type BlogStatus = 'published' | 'draft' | 'scheduled' | 'archived'
 
 export interface AdminBlogCategory {
   id: number
@@ -147,13 +147,30 @@ export interface AdminBlogPost {
   author_name: string
   author_id: string
   published_at: string | null
-  scheduled_at?: string | null
+  scheduled_publish_time?: string | null
   seo_title: string
   seo_description: string
   canonical_url?: string
   views_count: number
   created_at: string
   updated_at: string
+  
+  // Advanced Content Automation Fields
+  quality_score?: number | null
+  quality_report?: {
+    overall_score: number
+    scores: {
+      grammar: number
+      technical_accuracy: number
+      seo: number
+      faqs: number
+    }
+    recommendations: string[]
+  } | null
+  faq_data?: { question: string; answer: string }[]
+  related_products?: { id: string; name: string; slug: string; image?: string | null }[]
+  related_services?: { id: string; name: string; slug: string; image?: string | null }[]
+  schema_markup?: any
 }
 
 export interface BlogFormData {
@@ -166,8 +183,12 @@ export interface BlogFormData {
   is_featured: boolean
   status: BlogStatus
   published_at?: string | null
+  scheduled_publish_time?: string | null
   seo_title: string
   seo_description: string
+  faq_data?: { question: string; answer: string }[]
+  related_products?: string[]
+  related_services?: string[]
 }
 
 // ── Inquiries ─────────────────────────────────────────────────────────────

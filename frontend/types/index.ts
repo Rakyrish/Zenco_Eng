@@ -80,6 +80,11 @@ export interface BlogPostDetail extends BlogPost {
   canonical_url: string
   views_count: number
   updated_at: string
+  status: string
+  faq_data: { question: string; answer: string }[]
+  schema_markup: any[]
+  related_products: { id: string; name: string; slug: string; image: string | null }[]
+  related_services: { id: string; name: string; slug: string; image: string | null }[]
 }
 
 // ─── Service Types ───────────────────────────────────────────────────────

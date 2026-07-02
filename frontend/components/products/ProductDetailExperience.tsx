@@ -70,7 +70,15 @@ export default function ProductDetailExperience({ product }: { product: ProductD
   const explicitTds = firstRecordFromSchema(schema.technical_data_sheet, schema.tds, schema.technical_specifications)
   const fallbackTds: Record<string, string> = Object.fromEntries(
     [
-      ['Product Name', schema.chemical_name],
+      ['Material Composition', schema.material_composition],
+      ['Temperature Rating', schema.temperature_rating],
+      ['Density', schema.density],
+      ['Thermal Conductivity', schema.thermal_conductivity],
+      ['Compressive Strength', schema.compressive_strength],
+      ['Dimensions & Thickness', schema.dimensions_thickness],
+      ['Standards Compliance', schema.standards_compliance],
+      ['Installation Guidelines', schema.installation_guidelines],
+      ['Chemical Name', schema.chemical_name],
       ['Formula', schema.formula],
       ['Appearance', schema.appearance],
       ['CAS Number', schema.cas_number],

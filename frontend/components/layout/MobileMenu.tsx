@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { X, ChevronRight, Phone, Mail, MessageCircle } from 'lucide-react'
+import { X, ChevronRight, ChevronDown, Phone, Mail, MessageCircle, Factory } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants'
+import { NAV_LINKS, SITE_CONFIG, INDUSTRIES } from '@/lib/constants'
 import Logo from '@/components/shared/Logo'
-import { getCategories } from '@/lib/api'
-import type { Category } from '@/types'
+import { getCategories, getIndustries } from '@/lib/api'
+import type { Category, Industry } from '@/types'
 import { whatsappHref } from '@/components/products/product-helpers'
 
 interface MobileMenuProps {
@@ -18,9 +18,14 @@ interface MobileMenuProps {
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [categories, setCategories] = useState<Category[]>([])
+  const [industries, setIndustries] = useState<Industry[]>([])
+  const [industriesOpen, setIndustriesOpen] = useState(false)
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategories([]))
+    getIndustries()
+      .then(data => setIndustries(data.length ? data : INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
+      .catch(() => setIndustries(INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
   }, [])
 
   useEffect(() => {
@@ -70,14 +75,48 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         <nav className="flex-1 px-4 py-6 space-y-1">
           {NAV_LINKS.map(link => (
             <div key={link.label}>
-              <Link
-                href={link.href}
-                onClick={onClose}
-                className="flex items-center justify-between px-4 py-3 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-all group"
-              >
-                <span className="font-medium">{link.label}</span>
-                <ChevronRight size={16} className="text-white/40 group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
-              </Link>
+              {(link as any).hasIndustriesMega ? (
+                <div>
+                  <button
+                    onClick={() => setIndustriesOpen(!industriesOpen)}
+                    className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-all group"
+                  >
+                    <span className="font-medium">{link.label}</span>
+                    <ChevronDown size={16} className={cn('text-white/40 transition-transform duration-200', industriesOpen && 'rotate-180')} />
+                  </button>
+                  {industriesOpen && (
+                    <div className="pl-4 mt-1 space-y-0.5">
+                      {industries.map(industry => (
+                        <Link
+                          key={industry.slug}
+                          href={`/industries/${industry.slug}`}
+                          onClick={onClose}
+                          className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-all text-sm"
+                        >
+                          <Factory size={14} className="text-accent flex-shrink-0" />
+                          {industry.name}
+                        </Link>
+                      ))}
+                      <Link
+                        href="/industries"
+                        onClick={onClose}
+                        className="flex items-center gap-2 px-4 py-2 text-accent text-sm font-semibold hover:underline"
+                      >
+                        View All Industries →
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href={link.href}
+                  onClick={onClose}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-all group"
+                >
+                  <span className="font-medium">{link.label}</span>
+                  <ChevronRight size={16} className="text-white/40 group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                </Link>
+              )}
             </div>
           ))}
 

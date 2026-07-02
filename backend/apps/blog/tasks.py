@@ -19,29 +19,29 @@ logger = logging.getLogger(__name__)
 
 # A rich, professional pool of engineering topics tailored for Zenco Systems Ltd
 ENGINEERING_TOPICS = [
-    # 1. Industrial Automation & Control
-    "Advanced PLC Programming Techniques for Modern Manufacturing Plants",
-    "Integrating SCADA Systems with Industrial IoT: A Step-by-Step Guide",
-    "Design and Implementation of IP65 Rated Control Panels for Harsh Environments",
-    "VFD Speed Control Optimization for Industrial Centrifugal Pumps",
-    
-    # 2. Mechanical Engineering & Fluids
-    "Preventive Maintenance Strategies for High-Pressure Industrial Compressors",
-    "Selecting the Right Control Valve for Corrosive Chemical Processing",
-    "Steam Trap Testing and Efficiency Optimization in Industrial Boilers",
-    "Understanding Cavitation in Centrifugal Pumps: Causes, Effects, and Solutions",
-    
-    # 3. Electrical Systems & Power
-    "Sizing and Installation of Industrial Diesel Generators for Backup Power",
-    "Power Factor Correction: Reducing Energy Bills in Medium Voltage Systems",
-    "Harmonic Distortion in Industrial Electrical Networks: Analysis and Mitigation",
-    "Best Practices for Cable Tray Routing and Cable Management in Subsections",
-    
-    # 4. Safety, Compliance & Energy
-    "Implementing OSHA-Compliant Machine Guarding in Automation Lines",
-    "Energy Auditing for Industrial Facilities: Identifying and Reducing Waste",
-    "Lockout/Tagout (LOTO) Best Practices for Industrial Maintenance Crews",
-    "ISO 50001 Energy Management Systems: Implementation and B2B Benefits"
+    # 1. Thermal Insulation
+    "Selecting the Right Thermal Insulation for Industrial Steam Piping Systems",
+    "Energy Saving Audits: Sizing Ceramic Fiber Blankets for High-Temperature Kilns",
+    "Understanding Heat Loss in Boiler Systems and the Benefits of Rockwool Lagging",
+    "Why Calcium Silicate Insulation is Essential for High-Temperature B2B Piping",
+
+    # 2. Refractory Materials & Kiln Maintenance
+    "Refractory Brick Selection Guide: High Alumina vs. Insulating Fire Bricks (IFB)",
+    "Extending Kiln Lifespans: Best Practices for Installing Low Cement Castables",
+    "Refractory Mortar and Cement Selection for Steel Ladle Lining Repair",
+    "Selecting Refractory Bricks for Cement Rotary Kilns: Thermal vs. Mechanical Stress",
+
+    # 3. Industrial Thermal Management
+    "Thermal Management in Glass Manufacturing: Optimizing Regenerator Refractories",
+    "Selecting High-Temperature Textiles: Fiberglass vs. Ceramic Fiber Cloth and Tape",
+    "Preventing Thermal Shock in Industrial Furnaces: Materials and Engineering Design",
+    "How Modern Insulating Castables Improve Thermal Efficiency in Power Generation",
+
+    # 4. Gaskets, Packings & Accessories
+    "High-Temperature Gaskets and Packings: Materials for Boiler and Valve Seals",
+    "Designing Expansion Joints for Industrial Piping: Accommodating Thermal Movement",
+    "Proper Anchor Installation in Refractory Castable Linings: A Detailed Guide",
+    "Acoustic and Thermal Insulation: Combining Mineral Wool Solutions in Manufacturing Plants"
 ]
 
 

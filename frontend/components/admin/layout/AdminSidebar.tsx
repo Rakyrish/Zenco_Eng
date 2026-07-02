@@ -89,7 +89,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       <aside
         className={[
           'fixed top-0 left-0 h-full z-50 flex flex-col',
-          'bg-[#0C094D] dark:bg-[#111827] border-r border-white/10 dark:border-[#2f3b52]',
+          'bg-[#292929] dark:bg-[#111827] border-r border-white/10 dark:border-[#2f3b52]',
           'shadow-2xl shadow-[#0C094D]/15 dark:shadow-black/30',
           'transition-all duration-300 ease-in-out',
           collapsed ? 'w-[72px]' : 'w-64',

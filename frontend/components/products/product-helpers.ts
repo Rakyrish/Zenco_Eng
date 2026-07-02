@@ -39,12 +39,39 @@ export function whatsappMessage(product?: Pick<ProductListItem, 'name' | 'slug' 
   ].join('\n')
 }
 
+/**
+ * Fire-and-forget WhatsApp click tracker.
+ * POSTs to the public backend analytics endpoint without blocking the user.
+ */
+function trackWhatsAppClick(source: string, productSlug?: string) {
+  if (typeof window === 'undefined') return
+  const apiUrl = SITE_CONFIG.apiUrl
+  fetch(`${apiUrl}/analytics/whatsapp-click/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      source,
+      product_slug: productSlug || '',
+      page_url: window.location.href,
+    }),
+  }).catch(() => {
+    // Silently swallow — tracking must never break the user flow
+  })
+}
+
 export function whatsappHref(product?: Pick<ProductListItem, 'name' | 'slug' | 'category_name'> | string, context = 'product inquiry') {
   const message = typeof product === 'string'
     ? `Hello ${SITE_CONFIG.name}, I am interested in ${product}. Please provide a quotation, availability, packaging options, and delivery details.`
     : whatsappMessage(product, context)
   const number = SITE_CONFIG.whatsapp.replace(/[^\d]/g, '')
-  return number ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : `/contact${typeof product === 'object' && product?.name ? `?type=quote&product=${encodeURIComponent(product.name)}` : ''}`
+
+  // Track the click asynchronously — fire-and-forget, no await
+  const slug = typeof product === 'object' && product?.slug ? product.slug : undefined
+  trackWhatsAppClick(context, slug)
+
+  return number
+    ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+    : `/contact${typeof product === 'object' && product?.name ? `?type=quote&product=${encodeURIComponent(product.name)}` : ''}`
 }
 
 export function productAlt(product: Pick<ProductListItem, 'name' | 'category_name'>) {

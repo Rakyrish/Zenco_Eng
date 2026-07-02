@@ -42,12 +42,14 @@ type GeneratedMeta = {
   product_tags?: string[]
   common_names_synonyms?: string[]
   focus_keyword?: string
-  chemical_name?: string
-  cas_number?: string
-  formula?: string
-  appearance?: string
-  purity?: string
-  grade?: string
+  material_composition?: string
+  temperature_rating?: string
+  density?: string
+  thermal_conductivity?: string
+  compressive_strength?: string
+  dimensions_thickness?: string
+  standards_compliance?: string
+  installation_guidelines?: string
   industry_use?: string[]
   technical_data_sheet?: Record<string, string>
 }
@@ -124,7 +126,7 @@ function calculateSeoScore(draft: Draft, meta: GeneratedMeta, hasImage: boolean)
     Boolean(meta.focus_keyword),
     (meta.product_tags || []).length >= 5,
     (meta.common_names_synonyms || []).length >= 2,
-    Boolean(meta.chemical_name || meta.cas_number || meta.formula),
+    Boolean(meta.material_composition || meta.temperature_rating || meta.density),
   ]
   return Math.round((checks.filter(Boolean).length / checks.length) * 100)
 }
@@ -143,7 +145,7 @@ function seoSuggestions(draft: Draft, meta: GeneratedMeta, hasImage: boolean) {
     !meta.focus_keyword && 'Define a focus keyword for SEO targeting.',
     (meta.product_tags || []).length < 5 && 'Add at least 5 product tags for better indexing.',
     (meta.common_names_synonyms || []).length < 2 && 'Add common names or synonyms for broader search coverage.',
-    !meta.chemical_name && !meta.cas_number && 'Add technical attributes (name, model number) if applicable.',
+    !meta.material_composition && !meta.temperature_rating && 'Add technical attributes (Material Composition, Temperature Rating) if applicable.',
   ].filter(Boolean) as string[]
 }
 
@@ -189,12 +191,14 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       product_tags: schema.product_tags as string[] | undefined,
       common_names_synonyms: schema.common_names_synonyms as string[] | undefined,
       focus_keyword: String(schema.focus_keyword || ''),
-      chemical_name: String(schema.chemical_name || ''),
-      cas_number: String(schema.cas_number || ''),
-      formula: String(schema.formula || ''),
-      appearance: String(schema.appearance || ''),
-      purity: String(schema.purity || ''),
-      grade: String(schema.grade || ''),
+      material_composition: String(schema.material_composition || ''),
+      temperature_rating: String(schema.temperature_rating || ''),
+      density: String(schema.density || ''),
+      thermal_conductivity: String(schema.thermal_conductivity || ''),
+      compressive_strength: String(schema.compressive_strength || ''),
+      dimensions_thickness: String(schema.dimensions_thickness || ''),
+      standards_compliance: String(schema.standards_compliance || ''),
+      installation_guidelines: String(schema.installation_guidelines || ''),
       industry_use: schema.industry_use as string[] | undefined,
     })
   }, [product])
@@ -265,12 +269,14 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       product_tags: generated.product_tags || [],
       common_names_synonyms: synonyms,
       focus_keyword: generated.focus_keyword || '',
-      chemical_name: attrs.chemical_name || '',
-      cas_number: attrs.cas_number || '',
-      formula: attrs.formula || '',
-      appearance: attrs.appearance || '',
-      purity: attrs.purity || '',
-      grade: attrs.grade || '',
+      material_composition: attrs.material_composition || '',
+      temperature_rating: attrs.temperature_rating || '',
+      density: attrs.density || '',
+      thermal_conductivity: attrs.thermal_conductivity || '',
+      compressive_strength: attrs.compressive_strength || '',
+      dimensions_thickness: attrs.dimensions_thickness || '',
+      standards_compliance: attrs.standards_compliance || '',
+      installation_guidelines: attrs.installation_guidelines || '',
       industry_use: industryUse,
       technical_data_sheet: generated.technical_data_sheet || generated.tds || attrs.technical_data_sheet || {},
     }
@@ -286,12 +292,14 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       seo_description: limit(metaDesc, 160),
       specifications: {
         ...(synonyms.length ? { 'Synonyms': synonyms.join(', ') } : {}),
-        ...(attrs.chemical_name ? { 'Technical Name': attrs.chemical_name } : {}),
-        ...(attrs.cas_number ? { 'CAS Number': attrs.cas_number } : {}),
-        ...(attrs.formula ? { 'Formula': attrs.formula } : {}),
-        ...(attrs.appearance ? { 'Appearance': attrs.appearance } : {}),
-        ...(attrs.purity ? { 'Purity': attrs.purity } : {}),
-        ...(attrs.grade ? { 'Grade': attrs.grade } : {}),
+        ...(attrs.material_composition ? { 'Material Composition': attrs.material_composition } : {}),
+        ...(attrs.temperature_rating ? { 'Temperature Rating': attrs.temperature_rating } : {}),
+        ...(attrs.density ? { 'Density': attrs.density } : {}),
+        ...(attrs.thermal_conductivity ? { 'Thermal Conductivity': attrs.thermal_conductivity } : {}),
+        ...(attrs.compressive_strength ? { 'Compressive Strength': attrs.compressive_strength } : {}),
+        ...(attrs.dimensions_thickness ? { 'Dimensions & Thickness': attrs.dimensions_thickness } : {}),
+        ...(attrs.standards_compliance ? { 'Standards Compliance': attrs.standards_compliance } : {}),
+        ...(attrs.installation_guidelines ? { 'Installation Guidelines': attrs.installation_guidelines } : {}),
         ...prev.specifications,
       },
       applications: Array.isArray(applications) ? applications : prev.applications,
@@ -518,28 +526,36 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
               <input value={meta.focus_keyword || ''} onChange={e => setMeta(prev => ({ ...prev, focus_keyword: e.target.value }))} placeholder="Primary SEO keyword" className={input} />
             </div>
             <div>
-              <label className={label}>Technical Name</label>
-              <input value={meta.chemical_name || ''} onChange={e => setMeta(prev => ({ ...prev, chemical_name: e.target.value }))} className={input} />
+              <label className={label}>Material Composition</label>
+              <input value={meta.material_composition || ''} onChange={e => setMeta(prev => ({ ...prev, material_composition: e.target.value }))} placeholder="e.g., Alumina-Silica fibers" className={input} />
             </div>
             <div>
-              <label className={label}>CAS Number</label>
-              <input value={meta.cas_number || ''} onChange={e => setMeta(prev => ({ ...prev, cas_number: e.target.value }))} placeholder="e.g., 7732-18-5" className={input} />
+              <label className={label}>Temperature Rating</label>
+              <input value={meta.temperature_rating || ''} onChange={e => setMeta(prev => ({ ...prev, temperature_rating: e.target.value }))} placeholder="e.g., 1260°C" className={input} />
             </div>
             <div>
-              <label className={label}>Model / Formula</label>
-              <input value={meta.formula || ''} onChange={e => setMeta(prev => ({ ...prev, formula: e.target.value }))} placeholder="e.g., 5.5kW / IEC B3" className={input} />
+              <label className={label}>Density</label>
+              <input value={meta.density || ''} onChange={e => setMeta(prev => ({ ...prev, density: e.target.value }))} placeholder="e.g., 128 kg/m³" className={input} />
             </div>
             <div>
-              <label className={label}>Appearance</label>
-              <input value={meta.appearance || ''} onChange={e => setMeta(prev => ({ ...prev, appearance: e.target.value }))} placeholder="e.g., Colorless liquid" className={input} />
+              <label className={label}>Thermal Conductivity</label>
+              <input value={meta.thermal_conductivity || ''} onChange={e => setMeta(prev => ({ ...prev, thermal_conductivity: e.target.value }))} placeholder="e.g., 0.042 W/m·K at 200°C" className={input} />
             </div>
             <div>
-              <label className={label}>Purity</label>
-              <input value={meta.purity || ''} onChange={e => setMeta(prev => ({ ...prev, purity: e.target.value }))} placeholder="e.g., 99.5%" className={input} />
+              <label className={label}>Compressive Strength</label>
+              <input value={meta.compressive_strength || ''} onChange={e => setMeta(prev => ({ ...prev, compressive_strength: e.target.value }))} placeholder="e.g., ≥ 0.5 MPa" className={input} />
             </div>
             <div>
-              <label className={label}>Grade</label>
-              <input value={meta.grade || ''} onChange={e => setMeta(prev => ({ ...prev, grade: e.target.value }))} placeholder="e.g., Industrial Grade" className={input} />
+              <label className={label}>Dimensions & Thickness</label>
+              <input value={meta.dimensions_thickness || ''} onChange={e => setMeta(prev => ({ ...prev, dimensions_thickness: e.target.value }))} placeholder="e.g., 50mm thickness, 610x7200mm" className={input} />
+            </div>
+            <div>
+              <label className={label}>Standards Compliance</label>
+              <input value={meta.standards_compliance || ''} onChange={e => setMeta(prev => ({ ...prev, standards_compliance: e.target.value }))} placeholder="e.g., ASTM C892" className={input} />
+            </div>
+            <div>
+              <label className={label}>Installation Guidelines</label>
+              <input value={meta.installation_guidelines || ''} onChange={e => setMeta(prev => ({ ...prev, installation_guidelines: e.target.value }))} placeholder="e.g., Secure using SS310 anchors" className={input} />
             </div>
             <TextList title="Product Tags" value={(meta.product_tags || []).join('\n')} onChange={value => setMeta(prev => ({ ...prev, product_tags: splitLines(value) }))} inputClass={input} />
             <TextList title="Synonyms & Common Names" value={(meta.common_names_synonyms || []).join('\n')} onChange={value => setMeta(prev => ({ ...prev, common_names_synonyms: splitLines(value) }))} inputClass={input} />

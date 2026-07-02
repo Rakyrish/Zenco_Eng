@@ -61,9 +61,9 @@ const config: Config = {
       },
 
       fontFamily: {
-        sans: ['var(--font-inter)', 'Inter', 'sans-serif'],
-        display: ['var(--font-inter)', 'Inter', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'JetBrains Mono', 'monospace'],
+        sans: ['Alice', 'Georgia', 'serif'],
+        display: ['Alice', 'Georgia', 'serif'],
+        mono: ['ui-monospace', 'Cascadia Code', 'Fira Code', 'monospace'],
       },
 
       fontSize: {

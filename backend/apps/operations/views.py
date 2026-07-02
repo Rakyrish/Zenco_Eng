@@ -339,19 +339,34 @@ def suppliers(request):
 def analytics_overview(request):
     days = 90 if request.query_params.get('period') == '90d' else 7 if request.query_params.get('period') == '7d' else 30
     start = timezone.now().date() - timedelta(days=days - 1)
-    traffic = [
-        {'date': (start + timedelta(days=i)).isoformat(), 'visitors': 0, 'page_views': 0, 'new_users': 0}
-        for i in range(days)
-    ]
+
+    # Build daily conversion proxy from DB (inquiries + chatbot starts + WhatsApp clicks)
+    traffic = []
+    total_visitors = 0
+    for i in range(days):
+        day = start + timedelta(days=i)
+        inquiries_day = Inquiry.objects.filter(created_at__date=day).count()
+        chats_day = ChatConversation.objects.filter(created_at__date=day).count()
+        wa_day = WhatsAppClick.objects.filter(created_at__date=day).count()
+        day_total = inquiries_day + chats_day + wa_day
+        total_visitors += day_total
+        traffic.append({
+            'date': day.isoformat(),
+            'visitors': day_total,
+            'page_views': day_total,
+            'new_users': inquiries_day,
+        })
+
     return Response({
         'period': f'{days}d',
-        'total_visitors': 0,
+        'total_visitors': total_visitors,
         'total_page_views': sum(BlogPost.objects.values_list('views_count', flat=True)),
         'bounce_rate': 0,
         'avg_session_duration': '0m 00s',
-        'new_users': 0,
-        'returning_users': 0,
+        'new_users': Inquiry.objects.filter(created_at__date__gte=start).count(),
+        'returning_users': ChatConversation.objects.filter(created_at__date__gte=start).count(),
         'traffic_by_day': traffic,
+        'data_note': 'Visitor counts are DB-derived (inquiries + chatbot + WhatsApp clicks). GA4 not connected.',
     })
 
 
@@ -607,21 +622,21 @@ def _save_product_image(product, raw_bytes, filename, content_type):
 def ai_product_content(request):
     image_url = request.data.get('image_url')
     uploaded_image = request.FILES.get('image')
-    prompt = request.data.get('prompt', 'Generate industrial product SEO content.')
+    prompt = request.data.get('prompt', 'Generate industrial engineering and insulation product SEO content.')
     content = [{'type': 'input_text', 'text': f"""
-You are a senior SEO content generation engine for an industrial engineering equipment supplier operating across East Africa.
+You are a senior SEO content generation engine for an industrial engineering, thermal insulation, refractory, and thermal management supplier operating across East Africa.
 
-Your task is to generate COMPLETE SEO-OPTIMIZED PRODUCT DATA for industrial machinery and engineering equipment including pumps, valves, compressors, motors, generators, automation systems, safety equipment, HVAC, power tools, bearings, instrumentation, welding equipment, material handling, and electrical components.
+Your task is to generate COMPLETE SEO-OPTIMIZED PRODUCT DATA for industrial engineering and thermal solutions including thermal insulation, insulation boards/blankets/rolls/sheets, refractory bricks, castables, mortars, high temperature textiles, gaskets, packings, and refractory accessories.
 
-## CRITICAL EQUIPMENT ACCURACY REQUIREMENTS
-- Identify the equipment accurately from the provided image or context.
-- If equipment can be identified, generate REAL, ACCURATE technical data - NOT placeholder text.
-- Model/Part Number, Power Rating, Flow Rate, Pressure Rating, and Certifications are key specification fields.
-- Use your knowledge of industrial machinery to provide accurate specs, standards, and brands.
-- DO NOT use "Contact supplier for specification" for equipment type, brand, or model when identifiable.
-- All technical data must be factually correct based on the actual equipment properties.
-- Examples of CORRECT data: 5.5kW centrifugal pump, 50Hz/60Hz motor, IP65 rated control panel.
-- If you cannot confidently identify the equipment from image, state that explicitly rather than guessing.
+## CRITICAL EQUIPMENT & MATERIAL ACCURACY REQUIREMENTS
+- Identify the engineering material or equipment accurately from the provided image or context.
+- If the item can be identified, generate REAL, ACCURATE technical engineering specifications - NOT placeholder text.
+- Temperature Rating, Thermal Conductivity, Density, Compressive Strength, Material Composition, and Standards Compliance (ASTM, ISO, BS, DIN) are key specification fields.
+- Use your knowledge of thermal insulation and refractory materials to provide accurate specs, standards, and brands.
+- DO NOT use "Contact supplier for specification" for product type, brand, or specifications when identifiable.
+- All technical data must be factually correct based on the actual material properties.
+- Examples of CORRECT data: 1260°C rated ceramic fiber blanket, 96kg/m³ density rockwool, 0.045 W/m·K thermal conductivity at 100°C, ASTM C612 compliant board.
+- If you cannot confidently identify the product from the image, state that explicitly rather than guessing.
 
 OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 
@@ -639,12 +654,12 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
   "features": [],
   "benefits": [],
   "technical_data_sheet": {{
-    "Form": "",
-    "pH": "",
-    "Solubility": "",
+    "Temperature Rating": "",
+    "Thermal Conductivity": "",
     "Density": "",
-    "Odor": "",
-    "Storage": ""
+    "Compressive Strength": "",
+    "Dimensions & Thickness": "",
+    "Material Composition": ""
   }},
   "seo_keywords": [],
   "internal_linking_suggestions": [],
@@ -652,12 +667,14 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
     {{"question": "", "answer": ""}}
   ],
   "product_attributes": {{
-    "chemical_name": "",
-    "cas_number": "",
-    "formula": "",
-    "appearance": "",
-    "purity": "",
-    "grade": "",
+    "material_composition": "",
+    "temperature_rating": "",
+    "density": "",
+    "thermal_conductivity": "",
+    "compressive_strength": "",
+    "dimensions_thickness": "",
+    "standards_compliance": "",
+    "installation_guidelines": "",
     "packaging": "",
     "applications": [],
     "industry_use": []
@@ -667,20 +684,20 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 ## SEO TITLE RULES
 - Use the exact product name and supplier region.
 - Do NOT include the words "Industrial Grade" in product_title, product_name, name, seo_title, image_title, image_alt_text, or slug.
-- Put grade only in product_attributes.grade and the visible specification table, never inside the product name.
+- Put material grade/class only in product_attributes or the visible specification table, never inside the product name.
 - Always append: "in Kenya, Uganda, Tanzania and Rwanda"
-- Example: "Hydrogen Peroxide Supplier in Kenya, Uganda, Tanzania and Rwanda"
+- Example: "Ceramic Fiber Blanket Supplier in Kenya, Uganda, Tanzania and Rwanda"
 
 ## SHORT DESCRIPTION RULES
 - Maximum 40 words.
 - Commercially focused.
-- Explain what the product is and its primary use.
+- Explain what the product is and its primary B2B industrial use.
 
 ## PRODUCT DESCRIPTION RULES
 - Generate approximately 370 words.
-- Explain: (1) What the product is. (2) Chemical identity. (3) Physical and chemical properties. (4) Major industrial applications. (5) Benefits. (6) Industries using the product. (7) Storage recommendations. (8) Handling recommendations. (9) Why customers choose our supply services.
+- Explain: (1) What the product is. (2) Material composition and engineering characteristics. (3) Physical and thermal properties (temperature limits, density, conductivity). (4) Major industrial applications (furnaces, boilers, steam piping, kilns). (5) Operational benefits (energy saving, safety). (6) Industries using the product. (7) Installation recommendations. (8) Maintenance/Guidelines. (9) Why customers choose Zenco Systems Ltd.
 - Keep sentences under 20 words.
-- Use professional B2B language.
+- Use professional B2B engineering language.
 - Avoid keyword stuffing.
 - Use natural SEO wording.
 - At least 30% of sentences must start with transition words: Additionally, Furthermore, Moreover, Therefore, However, Also, In addition, Consequently, Meanwhile, As a result.
@@ -691,14 +708,14 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 
 ## FEATURES RULES
 - Generate 4-6 product features.
-- Focus on technical, physical, and chemical characteristics.
-- Examples: "Industrial-grade purity", "Non-corrosive formulation", "Fast-acting formula", "EPA compliant", "Temperature stable (-20°C to 60°C)"
+- Focus on technical, physical, thermal, and mechanical characteristics.
+- Examples: "High temperature stability up to 1260°C", "Low thermal conductivity for high energy efficiency", "Excellent thermal shock resistance", "Acoustic insulation properties", "Easy to cut and install on-site"
 - Each feature should be 1-2 sentences, under 15 words each.
 
 ## BENEFITS RULES
 - Generate 4-6 product benefits.
 - Focus on business/operational advantages for buyers.
-- Examples: "Cost-effective bulk purchasing", "Reduces processing time by 40%", "Improves product shelf life", "Enhances cleaning efficiency", "Minimizes waste and environmental impact"
+- Examples: "Reduces fuel consumption by up to 30%", "Protects structural steel shells from extreme heat", "Minimizes heat loss in steam piping loops", "Improves worker safety near high-temperature equipment", "Reduces furnace maintenance downtime"
 - Each benefit should be 1-2 sentences, under 15 words each.
 - Explain HOW the product benefits the customer's business.
 
@@ -706,33 +723,32 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 - Generate a concise technical_data_sheet object for the frontend TDS table.
 - Include only values that are broadly known or visible from the product context.
 - Use "Contact supplier for specification" for uncertain values.
-- Keep labels buyer-friendly, for example: Form, pH, Solubility, Density, Odor, Storage.
+- Keep labels buyer-friendly, matching: Temperature Rating, Thermal Conductivity, Density, Compressive Strength, Dimensions & Thickness, Material Composition.
 
 ## SEO KEYWORDS RULES
 - Generate 5-8 primary and secondary keywords.
 - Include: product name, application keywords, geographic keywords, industry keywords.
-- Examples: "industrial chemical supplier", "water treatment chemicals Kenya", "detergent raw materials", "chemical distributor East Africa", "bulk chemical supplier"
+- Examples: "refractory materials supplier Kenya", "thermal insulation supplier Nairobi", "boiler lagging services East Africa", "high temperature furnace lining", "rockwool pipe insulation"
 
 ## FAQ SECTION RULES
 - Generate 3-5 FAQ items.
-- Focus on common buyer questions about quality, pricing, delivery, compatibility, safety.
+- Focus on common buyer questions about quality, pricing, delivery, compatibility, installation, and thermal performance.
 - Each item must have: question (concise) and answer (1-2 sentences, under 25 words).
 - Examples:
-  - Q: "Is bulk discounting available?" A: "Yes, we offer tiered pricing for orders exceeding 500kg. Contact sales for custom quotes."
-  - Q: "What is the minimum order quantity?" A: "Standard MOQ is 25kg for most products. Exceptions available for established suppliers."
+  - Q: "What is the maximum continuous service temperature?" A: "The continuous service temperature is 1150°C, with peak temperature capability up to 1260°C."
+  - Q: "Do you offer custom cutting or fabrication?" A: "Yes, we custom cut boards, blankets, and gaskets to your exact drawings. Contact sales for details."
 
 ## INTERNAL LINKING SUGGESTIONS RULES
 - Generate 3-5 internal page suggestions based on product context.
 - Format: page name or product category where this product should be linked.
-- Examples: "/products/water-treatment", "/industries/manufacturing", "/products/category/detergent-chemicals", "/blog/chemical-sourcing-guide"
-- Consider: related products, complementary categories, educational content about applications.
+- Examples: "/products/category/thermal-insulation", "/products/category/refractory-bricks", "/industries/manufacturing", "/blog/furnace-insulation-guide"
 - Only suggest links that would naturally make sense for a buyer of this product.
 
 ## META DESCRIPTION RULES
 - Maximum 160 characters.
 - Include the focus keyword.
 - Include the phrase: "in Kenya, Tanzania and Rwanda"
-- Example: "Buy high-quality Hydrogen Peroxide for manufacturing and water treatment applications in Kenya, Tanzania and Rwanda."
+- Example: "Buy high-temperature ceramic fiber blankets for furnace and kiln insulation in Kenya, Tanzania and Rwanda."
 
 ## SLUG RULES
 - Lowercase only.
@@ -740,7 +756,7 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 - No unnecessary words.
 - Include product keyword.
 - Include Kenya, Uganda and Tanzania.
-- Example: hydrogen-peroxide-in-kenya-uganda-tanzania
+- Example: ceramic-fiber-blanket-in-kenya-uganda-tanzania
 
 ## IMAGE TITLE RULES
 - Use the product name naturally.
@@ -749,77 +765,79 @@ OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
 - Describe the product clearly.
 - Include product name and regional references.
 - Do NOT include "Industrial Grade" in image alt text.
-- Example: "Hydrogen Peroxide supplied in Kenya, Uganda, Tanzania and Rwanda"
+- Example: "Ceramic fiber blanket roll supplied in Kenya, Uganda, Tanzania and Rwanda"
 
 ## PRODUCT TAG RULES
 - Generate extensive tags including:
   * Product name
-  * Chemical family
-  * Applications
-  * Industries
+  * Material family (e.g. Alumina-silicate, Rockwool, Calcium Silicate)
+  * Applications (e.g. Furnace backing, steam pipe wrapping, kiln liner)
+  * Industries (e.g. Cement, steel, food processing, manufacturing)
   * Synonyms
   * Nairobi, Mombasa, Kisumu, Nakuru, Eldoret
   * Kenya, Uganda, Tanzania, Rwanda
   * East Africa
-  * Industrial chemicals
+  * Thermal insulation
+  * Refractory products
   * Supply chain related terms
 
 ## COMMON NAMES / SYNONYMS RULES
-- Include: Chemical names, Common names, Trade names, Industry names, Abbreviations
+- Include: Material names, Common names, Trade names, Industry names, Abbreviations
 - Always generate at least 4 useful synonyms or common search names in common_names_synonyms.
-- Include abbreviations where buyers commonly use them, for example "PCE" for perchloroethylene or "SXS" for sodium xylene sulfonate.
+- Include abbreviations where buyers commonly use them, for example "IFB" for insulating fire brick or "CER" for ceramic fiber.
 
 ## PRODUCT ATTRIBUTE RULES
-- ALWAYS generate real, accurate chemical data if the product can be identified from the image or context.
+- ALWAYS generate real, accurate engineering data if the product can be identified from the image or context.
 - DO NOT use "Contact supplier for specification" as a default fallback.
 - Generate the following whenever identifiable:
 
-### Chemical Name (IUPAC/Common)
-- Provide the official IUPAC chemical name or widely recognized common name.
-- Examples: "Hydrogen Peroxide", "Sodium Hypochlorite", "Calcium Carbonate", "Ferric Chloride"
-- If product is identifiable, ALWAYS include the real chemical name.
-- Even if exact purity/grade is unknown, the chemical identity must be accurate.
+### Material Composition
+- Provide the key chemical or mineral composition.
+- Examples: "Alumina-Silica fibers", "Hydrated Calcium Silicate", "Basalt and slag fibers", "95% Al2O3 High Alumina"
+- If the product is identifiable, ALWAYS include the real material composition.
 
-### Chemical Formula
-- Provide the accurate molecular/chemical formula.
-- Examples: "H₂O₂", "NaClO", "CaCO₃", "FeCl₃"
-- Use proper chemical notation with subscripts where applicable.
-- If product is identifiable, ALWAYS include the accurate formula.
-- Never leave blank - formula is determinable from chemical identification.
+### Temperature Rating
+- Provide the maximum continuous or classification temperature rating.
+- Examples: "1260°C", "1000°C", "650°C", "1430°C"
 
-### CAS Number
-- Provide the real exact CAS Registry Number for identifiable single chemicals.
-- Examples: Hydrogen Peroxide = "7722-84-1", Sodium Hydroxide = "1310-73-2", Acetone = "67-64-1".
-- If the product is a mixture, proprietary formulation, or cannot be identified confidently, use "Mixture" or "Contact supplier for specification".
+### Density
+- Provide the typical nominal density.
+- Examples: "96 kg/m³", "128 kg/m³", "220 kg/m³", "2300 kg/m³"
 
-### Purity & Grade
- use: "Contact supplier for exact purity specification"
+### Thermal Conductivity
+- Provide typical thermal conductivity values at standard temperatures.
+- Examples: "0.042 W/m·K at 200°C", "0.060 W/m·K at 400°C", "0.20 W/m·K at 800°C"
 
-### Appearance
-- Always describe physical appearance: color, state (liquid/solid/powder), clarity.
-- Examples: "Colorless transparent liquid", "White crystalline powder", "Blue granular solid", "Pale yellow viscous liquid"
-- This is always determinable - describe what would be visible of the product.
+### Compressive Strength
+- Provide typical compressive strength if applicable (like for boards or bricks).
+- Examples: "≥ 0.5 MPa", "≥ 1.5 MPa", "≥ 30 MPa"
 
-### Packaging & Applications
-- Generate realistic packaging sizes commonly used in East Africa: 5L, 10L, 20L, 25kg, 50kg, 200L drums
-- Generate real applications based on the chemical's known industrial uses.
-- Examples for hydrogen peroxide: "Water disinfection", "Industrial cleaning", "Textile bleaching", "Food processing"
+### Dimensions & Thickness
+- Provide standard available thickness and sizes.
+- Examples: "25mm / 50mm thickness, 610x7200mm roll", "230 x 114 x 76 mm standard brick size"
 
-### Industry Uses
-- List actual industries that use this chemical.
-- Research-based on chemical properties and common applications.
-- Examples: "Water treatment", "Food & beverage", "Pharmaceuticals", "Manufacturing", "Agriculture", "Mining", "Hospitality"
+### Standards Compliance
+- List relevant standards met.
+- Examples: "ASTM C612", "ASTM C892", "ISO 9001", "BS 476"
+
+### Installation Guidelines
+- Provide a brief summary of how it should be installed on-site.
+- Examples: "Secure using SS310 V-anchors and speed clips.", "Install with refractory cement jointing mortar."
+
+### Packaging
+- Generate realistic packaging sizes commonly used in East Africa: rolls in cartons, pallets of bricks, bags of castable (25kg), crates of boards.
+
+### Applications & Industry Uses
+- List real applications and industries that use this material.
 
 ## ACCURACY REQUIREMENTS
-- Chemical Name, Formula, and CAS Number MUST be real and accurate for identifiable single chemicals - this is non-negotiable.
-- Use your knowledge of common industrial chemicals to provide correct specifications.
-- If product cannot be identified from image, clearly state so rather than guess.
-- For Purity/Grade: use "Contact supplier for specification" if the exact value is not visible.
-- Only provide accurate generated values for Chemical Name, Formula, CAS Number, Appearance, and Packaging/Applications.
+- Material Composition, Temperature Rating, and Density MUST be real and accurate for identifiable products - this is non-negotiable.
+- Use your knowledge of common thermal and refractory materials to provide correct specifications.
+- If the product cannot be identified from the image, clearly state so rather than guess.
 
 ## SEO OBJECTIVE
 - Content must be written to rank on Google, Bing, ChatGPT Search, Gemini Search, Perplexity, and AI-powered search engines.
-- Content must sound like it was written by a professional industrial chemical supplier.
+- Content must sound like it was written by a professional industrial engineering and insulation supplier.
 - Content must increase trust, conversions, and quotation requests.
 
 ## VALIDATION CHECKLIST
@@ -836,15 +854,14 @@ Before returning JSON, verify:
 ✓ Slug is SEO friendly and includes Kenya, Uganda, Tanzania
 ✓ Tags are extensive and include regional/industry terms
 
-### CHEMICAL DATA VALIDATION (CRITICAL)
-✓ Chemical Name is REAL and ACCURATE (e.g., "Hydrogen Peroxide" not "Contact supplier")
-✓ Chemical Formula is REAL and ACCURATE (e.g., "H₂O₂" not blank or placeholder)
-✓ CAS Number is REAL and EXACT for identifiable single chemicals
-✓ CAS Number is "Mixture" or "Contact supplier for specification" only for mixtures or uncertain products
-✓ Purity/Grade is set to "Contact supplier for specification" when exact value is not visible
-✓ Appearance is accurate description (e.g., "Colorless transparent liquid")
-✓ Chemical Name and Formula are real - only these two are generated as real values
-✓ If product cannot be identified, state "Unable to identify product from image" rather than guessing
+### ENGINEERING DATA VALIDATION (CRITICAL)
+✓ Material Composition is REAL and ACCURATE (e.g., "Alumina-Silica fibers" not "Contact supplier")
+✓ Temperature Rating is REAL and ACCURATE (e.g., "1260°C" not blank or placeholder)
+✓ Density is REAL and EXACT for identifiable products
+✓ Standards Compliance is realistic (e.g., "ASTM C892")
+✓ Appearance is accurate description
+✓ Material Composition and Temperature Rating are real - only these are generated as real values
+✓ If the product cannot be identified, state "Unable to identify product from image" rather than guessing
 
 ### SEO & CONTENT VALIDATION
 ✓ Kenya, Uganda, Tanzania, Rwanda mentioned at least 3 times

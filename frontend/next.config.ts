@@ -13,13 +13,13 @@ function readRootEnvValue(key: string) {
 }
 
 function publicEnv(publicKey: string, rootKey = publicKey) {
-  return readRootEnvValue(rootKey) || process.env[publicKey] || ''
+  return process.env[publicKey] || readRootEnvValue(rootKey) || ''
 }
 
 const apiUrl = publicEnv('NEXT_PUBLIC_API_URL').replace(/\/$/, '')
 const mediaUrl = new URL(apiUrl.replace(/\/api\/?$/, ''))
 const apiOrigin = mediaUrl.origin
-const allowedDevOrigins = (readRootEnvValue('NEXT_ALLOWED_DEV_ORIGINS') || process.env.NEXT_ALLOWED_DEV_ORIGINS || '')
+const allowedDevOrigins = (process.env.NEXT_ALLOWED_DEV_ORIGINS || readRootEnvValue('NEXT_ALLOWED_DEV_ORIGINS') || '')
   .split(',').map(o => o.trim()).filter(Boolean)
 
 const nextConfig: NextConfig = {

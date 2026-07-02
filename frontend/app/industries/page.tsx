@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Factory, Droplets, UtensilsCrossed, Sprout, Zap, Wrench, CheckCircle } from 'lucide-react'
+import { ArrowRight, CheckCircle } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { INDUSTRY_PAGES } from '@/lib/navigation-content'
 import { generatePageMetadata, breadcrumbSchema } from '@/lib/metadata'
+import { getIndustries } from '@/lib/api'
+import DynamicIcon from '@/components/shared/DynamicIcon'
+import type { Industry } from '@/types'
 
 export const metadata: Metadata = generatePageMetadata({
   title: `Target Industrial Sectors & Engineering Solutions`,
@@ -18,22 +21,42 @@ export const metadata: Metadata = generatePageMetadata({
   ],
 })
 
-const iconBySlug = {
-  manufacturing: Factory,
-  'water-utilities': Droplets,
-  'food-processing': UtensilsCrossed,
-  agriculture: Sprout,
-  'energy-power': Zap,
-  'construction-infrastructure': Wrench,
-} as const
+export default async function IndustriesPage() {
+  let dbIndustries: Industry[] = []
+  try {
+    dbIndustries = await getIndustries()
+  } catch (error) {
+    console.error('Failed to fetch industries from database:', error)
+  }
 
-const industries = INDUSTRY_PAGES.map(industry => ({
-  ...industry,
-  desc: industry.description,
-  icon: iconBySlug[industry.slug as keyof typeof iconBySlug] || Factory,
-}))
+  // Map database industries, or fallback to static INDUSTRY_PAGES
+  const industries = dbIndustries.length > 0
+    ? dbIndustries.map(ind => ({
+        slug: ind.slug,
+        title: ind.name,
+        tagline: ind.tagline,
+        desc: ind.short_description || ind.description,
+        solutions: ind.solutions || [],
+        iconName: ind.icon || 'Factory',
+      }))
+    : INDUSTRY_PAGES.map(ind => {
+        let iconName = 'Factory'
+        if (ind.slug === 'water-utilities') iconName = 'Droplets'
+        else if (ind.slug === 'food-processing') iconName = 'UtensilsCrossed'
+        else if (ind.slug === 'agriculture') iconName = 'Sprout'
+        else if (ind.slug === 'energy-power') iconName = 'Zap'
+        else if (ind.slug === 'construction-infrastructure') iconName = 'Wrench'
+        
+        return {
+          slug: ind.slug,
+          title: ind.title,
+          tagline: ind.tagline,
+          desc: ind.description,
+          solutions: ind.solutions || [],
+          iconName,
+        }
+      })
 
-export default function IndustriesPage() {
   const breadcrumbs = [
     { name: 'Home', href: '/' },
     { name: 'Industries', href: '/industries' },
@@ -61,7 +84,6 @@ export default function IndustriesPage() {
         {/* Industries Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           {industries.map((ind, idx) => {
-            const Icon = ind.icon
             return (
               <div
                 key={idx}
@@ -69,7 +91,7 @@ export default function IndustriesPage() {
               >
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary mb-6 group-hover:bg-accent/10 group-hover:text-accent transition-colors duration-300">
-                    <Icon size={22} />
+                    <DynamicIcon name={ind.iconName} size={22} />
                   </div>
                   <h2 className="text-xl font-bold text-primary mb-2 group-hover:text-accent transition-colors">
                     {ind.title}
@@ -106,3 +128,4 @@ export default function IndustriesPage() {
     </div>
   )
 }
+

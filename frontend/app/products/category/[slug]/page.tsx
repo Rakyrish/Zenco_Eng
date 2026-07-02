@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 import ProductCard from '@/components/products/ProductCard'
 import { getCategories, getCategoryBySlug, getProducts } from '@/lib/api'
-import { breadcrumbSchema, faqSchema, generatePageMetadata } from '@/lib/metadata'
+import { breadcrumbSchema, faqSchema, generatePageMetadata, collectionPageSchema } from '@/lib/metadata'
 import { SITE_CONFIG } from '@/lib/constants'
 import { whatsappHref } from '@/components/products/product-helpers'
+import type { Category, PaginatedResponse, ProductListItem } from '@/types'
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>
@@ -38,19 +39,32 @@ export async function generateStaticParams() {
 
 export default async function CategoryCatalogPage({ params }: CategoryPageProps) {
   const { slug } = await params
-  const [category, products, categories] = await Promise.all([
-    getCategoryBySlug(slug),
-    getProducts({ category: slug, page: 1 }),
-    getCategories(),
-  ])
-  const relatedCategories = categories.filter(item => item.slug !== category.slug).slice(0, 6)
+
+  let category: Category | null = null
+  let products: PaginatedResponse<ProductListItem> = { count: 0, next: null, previous: null, results: [] }
+  let categories: Category[] = []
+
+  try {
+    ;[category, products, categories] = await Promise.all([
+      getCategoryBySlug(slug),
+      getProducts({ category: slug, page: 1 }),
+      getCategories(),
+    ])
+  } catch (error) {
+    console.error(`Failed to load category page data for slug: ${slug}`, error)
+  }
+
+  const categoryName = category?.name || 'Equipment Category'
+  const categorySlug = category?.slug || slug
+  const description = category?.description || `${categoryName} equipment supplied by ${SITE_CONFIG.name} for procurement teams, distributors, laboratories, and industrial buyers.`
+  const relatedCategories = categories.filter(item => item.slug !== categorySlug).slice(0, 6)
   const faqs = [
     {
-      question: `Does ${SITE_CONFIG.name} supply ${category.name} in ${SITE_CONFIG.serviceArea}?`,
-      answer: `Yes. ${SITE_CONFIG.name} supplies ${category.name} products for buyers in ${SITE_CONFIG.address.country} and wider ${SITE_CONFIG.serviceArea}, subject to stock, packaging, and delivery confirmation.`,
+      question: `Does ${SITE_CONFIG.name} supply ${categoryName} in ${SITE_CONFIG.serviceArea}?`,
+      answer: `Yes. ${SITE_CONFIG.name} supplies ${categoryName} products for buyers in ${SITE_CONFIG.address.country} and wider ${SITE_CONFIG.serviceArea}, subject to stock, packaging, and delivery confirmation.`,
     },
     {
-      question: `Can I request a quotation for ${category.name}?`,
+      question: `Can I request a quotation for ${categoryName}?`,
       answer: 'Yes. Use the quote or WhatsApp inquiry buttons on any product page and include quantity, location, and packaging preference.',
     },
   ]
@@ -60,8 +74,17 @@ export default async function CategoryCatalogPage({ params }: CategoryPageProps)
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema([
         { name: 'Home', href: '/' },
         { name: 'Products', href: '/products' },
-        { name: category.name, href: `/products/category/${category.slug}` },
+        { name: categoryName, href: `/products/category/${categorySlug}` },
       ])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageSchema(
+        categoryName,
+        description,
+        `/products/category/${categorySlug}`,
+        products.results.map(prod => ({
+          name: prod.name,
+          url: `${SITE_CONFIG.url}/products/${prod.slug}`,
+        }))
+      )) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqs)) }} />
 
       <section className="border-b border-zinc-200 bg-white">
@@ -71,17 +94,17 @@ export default async function CategoryCatalogPage({ params }: CategoryPageProps)
             <span>/</span>
             <Link href="/products" className="hover:text-accent">Products</Link>
             <span>/</span>
-            <span className="text-primary">{category.name}</span>
+            <span className="text-primary">{categoryName}</span>
           </div>
           <div className="max-w-4xl">
             <p className="text-xs font-black uppercase tracking-[0.28em] text-accent">Category catalog</p>
-            <h1 className="mt-3 text-4xl font-black leading-tight text-primary md:text-6xl">{category.name}</h1>
+            <h1 className="mt-3 text-4xl font-black leading-tight text-primary md:text-6xl">{categoryName}</h1>
             <p className="mt-4 text-sm leading-7 text-zinc-600 md:text-base">
-              {category.description || `${category.name} products supplied by ${SITE_CONFIG.name} for procurement teams, distributors, laboratories, and industrial buyers.`}
+              {description}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
-                href={whatsappHref(`${category.name} products`, 'category page inquiry')}
+                href={whatsappHref(`${categoryName} products`, 'category page inquiry')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-green-600 px-5 text-sm font-black text-white hover:bg-green-700"
@@ -103,10 +126,10 @@ export default async function CategoryCatalogPage({ params }: CategoryPageProps)
       <main className="container-xl px-4 py-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-black text-primary">Products in {category.name}</h2>
+            <h2 className="text-2xl font-black text-primary">Products in {categoryName}</h2>
             <p className="mt-1 text-sm text-zinc-500">{products.count} catalog items available for review</p>
           </div>
-          <Link href={`/products?category=${category.slug}`} className="rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-bold text-primary hover:border-accent">
+          <Link href={`/products?category=${categorySlug}`} className="rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-bold text-primary hover:border-accent">
             Filter full catalog
           </Link>
         </div>
@@ -124,9 +147,9 @@ export default async function CategoryCatalogPage({ params }: CategoryPageProps)
 
         <section className="mt-12 grid gap-6 lg:grid-cols-[1fr_0.75fr]">
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-primary">{category.name} Supply Information</h2>
+            <h2 className="text-xl font-black text-primary">{categoryName} Supply Information</h2>
             <p className="mt-4 text-sm leading-7 text-zinc-600">
-              {SITE_CONFIG.name} supplies {category.name} products for industrial buyers across {SITE_CONFIG.serviceArea}. Product availability, packaging, transport, and documentation are confirmed by the sales team before dispatch.
+              {SITE_CONFIG.name} supplies {categoryName} products for industrial buyers across {SITE_CONFIG.serviceArea}. Product availability, packaging, transport, and documentation are confirmed by the sales team before dispatch.
             </p>
           </div>
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">

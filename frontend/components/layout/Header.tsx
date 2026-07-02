@@ -4,14 +4,14 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Menu, X, ChevronDown, Phone, Mail, Search, MessageCircle, Settings } from 'lucide-react'
+import { Menu, X, ChevronDown, Phone, Mail, Search, MessageCircle, Settings, Factory } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SITE_CONFIG, NAV_LINKS, AVAILABILITY_LABELS } from '@/lib/constants'
+import { SITE_CONFIG, NAV_LINKS, AVAILABILITY_LABELS, INDUSTRIES } from '@/lib/constants'
 import MobileMenu from './MobileMenu'
 import Logo from '@/components/shared/Logo'
 import ThemeToggle from '@/components/shared/ThemeToggle'
-import { getCategories, getProducts } from '@/lib/api'
-import type { Category, ProductListItem } from '@/types'
+import { getCategories, getIndustries, getProducts } from '@/lib/api'
+import type { Category, Industry, ProductListItem } from '@/types'
 import { whatsappHref } from '@/components/products/product-helpers'
 
 export default function Header() {
@@ -23,6 +23,7 @@ export default function Header() {
   const [searchResults, setSearchResults] = useState<ProductListItem[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
+  const [industries, setIndustries] = useState<Industry[]>([])
   const pathname = usePathname()
   const megaRef = useRef<HTMLDivElement>(null)
   const megaCloseTimer = useRef<number | null>(null)
@@ -53,6 +54,9 @@ export default function Header() {
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategories([]))
+    getIndustries()
+      .then(data => setIndustries(data.length ? data : INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
+      .catch(() => setIndustries(INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
   }, [])
 
   useEffect(() => {
@@ -170,6 +174,27 @@ export default function Header() {
                         )}
                       />
                     </button>
+                  ) : (link as any).hasIndustriesMega ? (
+                    <button
+                      className={cn(
+                        'flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium',
+                        'text-white/80 hover:text-white hover:bg-white/10 transition-all duration-150',
+                        isActive(link.href) && 'text-accent',
+                      )}
+                      onMouseEnter={() => openMegaMenu('industries')}
+                      onMouseLeave={closeMegaMenu}
+                      aria-haspopup="true"
+                      aria-expanded={megaMenu === 'industries'}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        size={14}
+                        className={cn(
+                          'transition-transform duration-200',
+                          megaMenu === 'industries' && 'rotate-180',
+                        )}
+                      />
+                    </button>
                   ) : (link as any).children ? (
                     <div className="relative group/sub">
                       <button
@@ -271,6 +296,71 @@ export default function Header() {
                           className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium mt-3 transition-colors"
                         >
                           View All Products →
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Industries Served Mega Menu */}
+              {megaMenu === 'industries' && (
+                <div
+                  className="absolute top-full left-0 right-0 mt-0 bg-white dark:bg-[#1a2234] shadow-2xl border-t-2 border-accent dark:border-[#ff8c2a] z-50 max-h-[80vh] overflow-y-auto"
+                  onMouseEnter={() => openMegaMenu('industries')}
+                  onMouseLeave={closeMegaMenu}
+                >
+                  <div className="container-xl px-4 py-8">
+                    <div className="grid grid-cols-4 gap-6">
+                      {/* Industry list — 3 columns */}
+                      <div className="col-span-3">
+                        <p className="text-xs font-bold text-gray-400 dark:text-[#94a3b8] uppercase tracking-widest mb-4">
+                          Industries We Serve
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {industries.map(industry => (
+                            <Link
+                              key={industry.slug}
+                              href={`/industries/${industry.slug}`}
+                              className="flex items-center gap-3 p-3 rounded-xl hover:bg-accent/5 hover:border-accent/20 border border-transparent transition-all group/item"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0 group-hover/item:bg-accent/10 transition-colors">
+                                <Factory size={14} className="text-primary dark:text-accent" />
+                              </div>
+                              <span className="text-sm font-medium text-gray-700 dark:text-[#cbd5e1] group-hover/item:text-accent transition-colors leading-snug">
+                                {industry.name}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* CTA column */}
+                      <div className="bg-gradient-hero rounded-2xl p-6 text-white pattern-dots">
+                        <p className="font-bold text-base mb-2">Sector Solutions</p>
+                        <p className="text-white/70 text-sm mb-4">
+                          Zenco supplies industry-specific equipment and services across {SITE_CONFIG.serviceArea}.
+                        </p>
+                        <Link
+                          href="/industries"
+                          className="inline-flex items-center gap-2 bg-accent text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-accent-500 transition-colors w-full justify-center"
+                        >
+                          All Industries
+                        </Link>
+                        <a
+                          href={whatsappHref(undefined, 'industries mega menu inquiry')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-700"
+                        >
+                          <MessageCircle size={15} />
+                          WhatsApp Sales
+                        </a>
+                        <Link
+                          href="/contact?type=quote"
+                          className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium mt-3 transition-colors"
+                        >
+                          Request a Quote →
                         </Link>
                       </div>
                     </div>

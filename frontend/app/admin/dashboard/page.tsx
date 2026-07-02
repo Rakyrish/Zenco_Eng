@@ -108,7 +108,7 @@ export default function AdminDashboardPage() {
         {[
           { label: 'New Today', value: stats.new_inquiries_today, icon: <TrendingUp size={14} />, color: 'text-green-600 bg-green-50 dark:bg-green-900/20' },
           { label: 'Resolved Today', value: stats.resolved_today, icon: <CheckCircle size={14} />, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
-          { label: 'Avg Response', value: '2.4h', icon: <Clock size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
+          { label: 'WhatsApp Clicks', value: analytics?.returning_users ?? '—', icon: <Clock size={14} />, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
           { label: 'Open Chats', value: chats.filter(c => !c.is_resolved).length, icon: <Bot size={14} />, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/20' },
         ].map((s, i) => (
           <div key={i} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-4 flex items-center gap-3">
@@ -127,12 +127,15 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-bold text-gray-900 dark:text-white text-sm">Website Traffic</h2>
-              <p className="text-xs text-gray-400 mt-0.5">Visitors over the last 14 days</p>
+              <h2 className="font-bold text-gray-900 dark:text-white text-sm">Conversion Activity</h2>
+              <p className="text-xs text-gray-400 mt-0.5">Inquiries · Chatbot · WhatsApp (last 14 days)</p>
             </div>
             <div className="text-right">
               <p className="text-xl font-extrabold text-gray-900 dark:text-white">{(analytics?.total_visitors || 0).toLocaleString()}</p>
-              <p className="text-xs text-green-600 font-semibold">+8.3% this month</p>
+              {(analytics?.total_visitors || 0) > 0
+                ? <p className="text-xs text-green-600 font-semibold">Conversion-based activity</p>
+                : <p className="text-xs text-gray-400">No conversions yet</p>
+              }
             </div>
           </div>
           <LineChart data={trafficData} color="#F26C0C" height={130} showDots={false} />

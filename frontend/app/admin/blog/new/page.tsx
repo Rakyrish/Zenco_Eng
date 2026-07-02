@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Save, Eye, Upload, Plus, X, Sparkles, Loader2, HelpCircle, Check, Info } from 'lucide-react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -30,6 +30,7 @@ const TABS = ['Content', 'Settings', 'SEO', 'FAQs']
 
 export default function NewBlogPostPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { success, error: toastError } = useToast()
   const [activeTab, setActiveTab] = useState('Content')
   const [saving, setSaving] = useState(false)
@@ -53,7 +54,7 @@ export default function NewBlogPostPage() {
   const [selectedServices, setSelectedServices] = useState<string[]>([])
 
   // AI Generator Modal State
-  const [aiModalOpen, setAiModalOpen] = useState(false)
+  const [aiModalOpen, setAiModalOpen] = useState(() => searchParams.get('generate') === 'true')
   const [aiTopic, setAiTopic] = useState('')
   const [aiImageFile, setAiImageFile] = useState<File | null>(null)
   const [aiImagePreview, setAiImagePreview] = useState<string | null>(null)

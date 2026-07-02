@@ -1,8 +1,8 @@
 # Link Validation Report
 
-Base URL: http://localhost:3001
-Scanned at: 2026-06-04T08:29:39.793Z
-Routes scanned: 88
+Base URL: http://localhost:3000
+Scanned at: 2026-07-02T19:01:09.526Z
+Routes scanned: 78
 Broken routes: 0
 
 | Route | Status | Issue | Recommended Fix |
@@ -36,62 +36,52 @@ Broken routes: 0
 | /industries/construction | 200 | OK | No action required. |
 | /industries/pharmaceuticals | 200 | OK | No action required. |
 | /industries/paints-coatings | 200 | OK | No action required. |
+| /services/equipment-installation | 200 | OK | No action required. |
+| /services/maintenance-repair | 200 | OK | No action required. |
+| /services/engineering-consultation | 200 | OK | No action required. |
+| /services/equipment-inspection | 200 | OK | No action required. |
+| /services/spare-parts-supply | 200 | OK | No action required. |
 | /contact?type=quote | 200 | OK | No action required. |
-| /products/category/agricultural-chemicals | 200 | OK | No action required. |
-| /products/category/sealants | 200 | OK | No action required. |
-| /products/category/water-treatment | 200 | OK | No action required. |
-| /products/sodium | 200 | OK | No action required. |
-| /products/n-hexane-industrial-solvent-kenya-east-africa | 200 | OK | No action required. |
-| /products/buy-n-hexane-kenya | 200 | OK | No action required. |
-| /products/calcium-chloride-east-africa | 200 | OK | No action required. |
-| /products/citric-acid-monohydrate-zenco-chemicals-east-africa | 200 | OK | No action required. |
 | /manifest.webmanifest | 200 | OK | No action required. |
-| /contact?type=technical&service=Bulk%20Chemical%20Transport%20%26%20Logistics | 200 | OK | No action required. |
-| /contact?type=technical&service=Custom%20Chemical%20Formulations | 200 | OK | No action required. |
-| /contact?type=technical&service=On-Site%20Storage%20Audit%20%26%20Training | 200 | OK | No action required. |
-| /contact?type=technical&service=Technical%20Support%20%26%20Laboratory%20Testing | 200 | OK | No action required. |
-| /products?search=bulk%20chemical%20supply | 200 | OK | No action required. |
-| /products?search=formulation%20chemicals | 200 | OK | No action required. |
-| /products?search=safety%20chemicals | 200 | OK | No action required. |
-| /products?search=laboratory%20chemicals | 200 | OK | No action required. |
-| /contact?type=technical&service=Water%20Treatment%20Solutions | 200 | OK | No action required. |
-| /products?search=water%20treatment | 200 | OK | No action required. |
-| /contact?type=technical&service=Industrial%20Cleaning%20Solutions | 200 | OK | No action required. |
-| /products?search=cleaning | 200 | OK | No action required. |
-| /contact?type=technical&service=Laboratory%20Solutions | 200 | OK | No action required. |
-| /products?search=laboratory | 200 | OK | No action required. |
-| /contact?type=technical&service=Safety%20Products | 200 | OK | No action required. |
-| /products?search=safety | 200 | OK | No action required. |
-| /contact?type=technical&service=Chemical%20Supply | 200 | OK | No action required. |
-| /products?search=industrial%20chemical | 200 | OK | No action required. |
-| /contact?type=quote&industry=Manufacturing%20%26%20Heavy%20Industry | 200 | OK | No action required. |
-| /products?search=manufacturing | 200 | OK | No action required. |
+| /contact?type=technical&service=Equipment%20Installation%20%26%20Commissioning | 200 | OK | No action required. |
+| /contact?type=technical&service=Preventive%20Maintenance%20%26%20Repair | 200 | OK | No action required. |
+| /contact?type=technical&service=Engineering%20Design%20%26%20Consultation | 200 | OK | No action required. |
+| /contact?type=technical&service=Industrial%20Automation%20%26%20SCADA | 200 | OK | No action required. |
+| /services/industrial-automation | 200 | OK | No action required. |
+| /contact?type=technical&service=Safety%20%26%20Compliance%20Inspection | 200 | OK | No action required. |
+| /contact?type=technical&service=OEM%20Spare%20Parts%20%26%20Logistics | 200 | OK | No action required. |
+| /industries/cement-industry | 200 | OK | No action required. |
+| /industries/steel-industry | 200 | OK | No action required. |
+| /industries/glass-industry | 200 | OK | No action required. |
+| /industries/power-plants | 200 | OK | No action required. |
+| /industries/petrochemical-industry | 200 | OK | No action required. |
+| /industries/oil-gas | 200 | OK | No action required. |
+| /industries/pharmaceutical-industry | 200 | OK | No action required. |
+| /industries/sugar-industry | 200 | OK | No action required. |
+| /industries/textile-industry | 200 | OK | No action required. |
+| /industries/ceramics-industry | 200 | OK | No action required. |
+| /industries/mining | 200 | OK | No action required. |
 | /contact?type=technical | 200 | OK | No action required. |
+| /contact?type=quote&industry=Manufacturing | 200 | OK | No action required. |
+| /products?search=pumps | 200 | OK | No action required. |
 | /contact?type=quote&industry=Food%20Processing | 200 | OK | No action required. |
-| /products?search=food%20processing | 200 | OK | No action required. |
 | /contact?type=quote&industry=Water%20Treatment | 200 | OK | No action required. |
-| /contact?type=quote&industry=Agriculture | 200 | OK | No action required. |
+| /contact?type=quote&industry=Agriculture%20%26%20Irrigation | 200 | OK | No action required. |
 | /products?search=agriculture | 200 | OK | No action required. |
-| /contact?type=quote&industry=Hospitality | 200 | OK | No action required. |
-| /contact?type=quote&industry=Healthcare | 200 | OK | No action required. |
-| /products?search=disinfection | 200 | OK | No action required. |
-| /contact?type=quote&industry=Construction | 200 | OK | No action required. |
-| /products?search=construction | 200 | OK | No action required. |
-| /contact?type=quote&industry=Pharmaceuticals%20%26%20Cosmetics | 200 | OK | No action required. |
-| /products?search=pharmaceutical | 200 | OK | No action required. |
-| /contact?type=quote&industry=Paints%2C%20Inks%20%26%20Coatings | 200 | OK | No action required. |
-| /products?search=coatings | 200 | OK | No action required. |
-| /products?category=agricultural-chemicals | 200 | OK | No action required. |
-| /products/category/detergents | 200 | OK | No action required. |
-| /products/category/food-processing | 200 | OK | No action required. |
-| /products/category/pharma-cosmetics | 200 | OK | No action required. |
-| /products?category=sealants | 200 | OK | No action required. |
-| /products?category=water-treatment | 200 | OK | No action required. |
-| /contact?type=quote&product=Sodium%20Saccharin%20in%20Kenya%2C%20Uganda%20and%20Tanzania | 200 | OK | No action required. |
-| /contact?type=product | 200 | OK | No action required. |
-| /contact?type=quote&product=N%20Hexane | 200 | OK | No action required. |
-| /contact?type=quote&product=Calcium%20Chloride | 200 | OK | No action required. |
-| /contact?type=quote&product=Citric%20Acid%20Monohydrate | 200 | OK | No action required. |
-| /products?category=detergents | 200 | OK | No action required. |
-| /products?category=food-processing | 200 | OK | No action required. |
-| /products?category=pharma-cosmetics | 200 | OK | No action required. |
+| /products?search=valves | 200 | OK | No action required. |
+| /products?search=spares | 200 | OK | No action required. |
+| /products?search=safety | 200 | OK | No action required. |
+| /products?search=automation | 200 | OK | No action required. |
+| /contact?type=quote&industry=Cement%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Steel%20Industry | 200 | OK | No action required. |
+| /products?search=motors%20drives | 200 | OK | No action required. |
+| /contact?type=quote&industry=Glass%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Power%20Plants | 200 | OK | No action required. |
+| /products?search=generators | 200 | OK | No action required. |
+| /contact?type=quote&industry=Petrochemical%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Oil%20%26%20Gas | 200 | OK | No action required. |
+| /contact?type=quote&industry=Pharmaceutical%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Sugar%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Textile%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Ceramics%20Industry | 200 | OK | No action required. |
+| /contact?type=quote&industry=Mining | 200 | OK | No action required. |

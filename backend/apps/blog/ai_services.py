@@ -7,8 +7,9 @@ import base64
 import logging
 from django.conf import settings
 from django.utils import timezone
-from apps.products.models import Product
+from apps.products.models import Product, Category
 from apps.services.models import Service
+from apps.industries.models import Industry
 from openai import OpenAI
 
 logger = logging.getLogger(__name__)
@@ -31,16 +32,16 @@ def generate_blog_article(topic_or_keywords, image_file=None):
     model = getattr(settings, 'OPENAI_MODEL', 'gpt-4o-mini')
 
     system_prompt = """
-You are an expert senior engineering content writer and SEO strategist for Zenco Systems Ltd (Engineering Division), the leading supplier of industrial equipment, mechanical systems, automation solutions, and engineering services across Kenya and East Africa.
+You are an expert senior engineering content writer and SEO strategist for Zenco Systems Ltd (Engineering Division), the leading supplier of industrial thermal insulation, refractory materials, and high-temperature thermal management solutions across Kenya and East Africa.
 
-Your task is to write a highly detailed, technically accurate, and compelling B2B engineering article (1500–2500 words) that showcases engineering excellence, builds deep trust with buyers/managers, and ranks highly on AI-driven and traditional search engines.
+Your task is to write a highly detailed, technically accurate, and compelling B2B engineering article (1500–2500 words) that showcases engineering excellence in thermal insulation and refractories, builds deep trust with industrial buyers/managers, and ranks highly on AI-driven and traditional search engines.
 
 ## TECHNICAL ACCURACY & QUALITY GUIDELINES:
 - Use precise, professional engineering terms. Explain complex topics clearly.
-- Provide real-world engineering contexts, standards (e.g., ISO, IEC, IEEE), and best practices.
+- Provide real-world engineering contexts, standards (e.g., ASTM, ISO, DIN, BS), and best practices.
 - Structure the content logically with clear headings (H2, H3), bullet points, and numbered lists.
 - Avoid generic filler or fluff. Every paragraph must offer real technical value.
-- Target audience: Plant managers, engineering directors, procurement officers, and technical operators.
+- Target audience: Plant managers, furnace operators, boiler contractors, engineering directors, procurement officers.
 
 ## OUTPUT FORMAT:
 You MUST return a valid JSON object ONLY. Do not wrap the JSON in markdown code blocks or add any leading/trailing text.
@@ -52,14 +53,14 @@ The JSON structure must be:
   "seo_description": "Meta description containing the focus keyword (under 160 chars)",
   "focus_keyword": "The primary SEO keyword for this article",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
-  "category_suggestion": "The name of the most fitting blog category (e.g. Automation & Control, Mechanical Engineering, Electrical Systems, Safety & Compliance)",
+  "category_suggestion": "The name of the most fitting category (e.g. Thermal Insulation, Refractory Bricks, Castables & Mortars, Ceramic Fibre Products, Calcium Silicate Products, Mineral Wool Products, High Temperature Textiles, Gaskets & Packings, Refractory Accessories, Expansion Joints)",
   "faq_data": [
     {
-      "question": "An extremely relevant, common technical question",
+      "question": "An extremely relevant, common technical question about this thermal/refractory solution",
       "answer": "A detailed, technically robust answer (2-3 sentences)"
     }
   ],
-  "content_html": "The full, rich HTML content of the article (1500-2500 words). Use <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <em>, and <blockquote>. Include detailed technical tables/specifications where appropriate."
+  "content_html": "The full, rich HTML content of the article (1500-2500 words). Use <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <em>, and <blockquote>. Include detailed technical tables/specifications where appropriate. Conclude with a clear Call to Action (CTA) encouraging the reader to contact Zenco Systems Ltd for technical consultation or a quote."
 }
 
 ## CONTENT WRITING REQUIREMENTS:
@@ -194,9 +195,11 @@ def internal_linking_engine(html_content):
     inserts anchor tags linking to their detail pages. Ensures no over-linking
     (only links the first occurrence) and does not link inside existing tags.
     """
-    # 1. Fetch active products and services
+    # 1. Fetch active products, services, categories, and industries
     products = Product.objects.filter(is_active=True, is_deleted=False).only('name', 'slug')
     services = Service.objects.filter(is_active=True).only('name', 'slug')
+    categories = Category.objects.filter(is_active=True).only('name', 'slug')
+    industries = Industry.objects.filter(is_active=True).only('name', 'slug')
 
     # 2. Build a sorted list of keywords (longer first, to prevent partial matches like "Centrifugal Pump" matching "Pump")
     keyword_map = {}
@@ -208,6 +211,10 @@ def internal_linking_engine(html_content):
             keyword_map[p.name.replace("pump", "pumps")] = f"/products/{p.slug}"
     for s in services:
         keyword_map[s.name] = f"/services/{s.slug}"
+    for cat in categories:
+        keyword_map[cat.name] = f"/products/category/{cat.slug}"
+    for ind in industries:
+        keyword_map[ind.name] = f"/industries/{ind.slug}"
 
     # Sort by keyword length descending
     sorted_keywords = sorted(keyword_map.keys(), key=len, reverse=True)

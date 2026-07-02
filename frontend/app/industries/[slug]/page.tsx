@@ -5,18 +5,79 @@ import { INDUSTRY_PAGES, industryBySlug } from '@/lib/navigation-content'
 import { SITE_CONFIG } from '@/lib/constants'
 import { breadcrumbSchema, generatePageMetadata } from '@/lib/metadata'
 import { whatsappHref } from '@/components/products/product-helpers'
+import { getIndustries, getIndustryBySlug } from '@/lib/api'
 
 type IndustryDetailProps = {
   params: Promise<{ slug: string }>
 }
 
+type IndustryDetails = {
+  title: string
+  slug: string
+  tagline: string
+  description: string
+  solutions: string[]
+  relatedProductSearch: string
+}
+
+import { cache } from 'react'
+
+const getIndustryDetails = cache(async (slug: string): Promise<IndustryDetails | null> => {
+  try {
+    const dbIndustry = await getIndustryBySlug(slug)
+    if (dbIndustry) {
+      const relatedSearch = dbIndustry.relevant_products && dbIndustry.relevant_products.length > 0
+        ? dbIndustry.relevant_products[0].replace('-', ' ')
+        : 'pumps'
+
+      return {
+        title: dbIndustry.name,
+        slug: dbIndustry.slug,
+        tagline: dbIndustry.tagline || 'Customized engineering and equipment solutions.',
+        description: dbIndustry.description || dbIndustry.short_description || 'We supply robust equipment and automation controls to keep your industry running efficiently.',
+        solutions: dbIndustry.solutions || [],
+        relatedProductSearch: relatedSearch,
+      }
+    }
+  } catch (error) {
+    console.error(`Failed to fetch industry details for slug: ${slug} from DB`, error)
+  }
+
+  const staticIndustry = industryBySlug(slug)
+  if (staticIndustry) {
+    return {
+      title: staticIndustry.title,
+      slug: staticIndustry.slug,
+      tagline: staticIndustry.tagline,
+      description: staticIndustry.description,
+      solutions: staticIndustry.solutions,
+      relatedProductSearch: staticIndustry.relatedProductSearch,
+    }
+  }
+
+  return null
+})
+
 export async function generateStaticParams() {
-  return INDUSTRY_PAGES.map(industry => ({ slug: industry.slug }))
+  let dbSlugs: { slug: string }[] = []
+  try {
+    const dbIndustries = await getIndustries()
+    dbSlugs = dbIndustries.map(ind => ({ slug: ind.slug }))
+  } catch (error) {
+    console.error('Failed to get static params for industries:', error)
+  }
+
+  const staticSlugs = INDUSTRY_PAGES.map(industry => ({ slug: industry.slug }))
+  
+  // Return unique slugs
+  const allSlugs = [...dbSlugs, ...staticSlugs]
+  const uniqueSlugs = Array.from(new Set(allSlugs.map(s => s.slug))).map(slug => ({ slug }))
+  return uniqueSlugs
 }
 
 export async function generateMetadata({ params }: IndustryDetailProps): Promise<Metadata> {
   const { slug } = await params
-  const industry = industryBySlug(slug)
+  const industry = await getIndustryDetails(slug)
 
   if (!industry) {
     return generatePageMetadata({
@@ -36,7 +97,7 @@ export async function generateMetadata({ params }: IndustryDetailProps): Promise
 
 export default async function IndustryDetailPage({ params }: IndustryDetailProps) {
   const { slug } = await params
-  const industry = industryBySlug(slug)
+  const industry = await getIndustryDetails(slug)
 
   if (!industry) {
     return (

@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { X, ChevronRight, ChevronDown, Phone, Mail, MessageCircle, Factory } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { NAV_LINKS, SITE_CONFIG, INDUSTRIES } from '@/lib/constants'
+import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants'
+import { INDUSTRY_PAGES, type IndustryPage } from '@/lib/navigation-content'
 import Logo from '@/components/shared/Logo'
-import { getCategories, getIndustries } from '@/lib/api'
-import type { Category, Industry } from '@/types'
+import { getCategories } from '@/lib/api'
+import type { Category } from '@/types'
 import { whatsappHref } from '@/components/products/product-helpers'
 
 interface MobileMenuProps {
@@ -18,14 +19,11 @@ interface MobileMenuProps {
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [categories, setCategories] = useState<Category[]>([])
-  const [industries, setIndustries] = useState<Industry[]>([])
+  const industries: IndustryPage[] = INDUSTRY_PAGES
   const [industriesOpen, setIndustriesOpen] = useState(false)
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategories([]))
-    getIndustries()
-      .then(data => setIndustries(data.length ? data : INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
-      .catch(() => setIndustries(INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
   }, [])
 
   useEffect(() => {
@@ -94,7 +92,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                           className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-all text-sm"
                         >
                           <Factory size={14} className="text-accent flex-shrink-0" />
-                          {industry.name}
+                          {industry.title}
                         </Link>
                       ))}
                       <Link

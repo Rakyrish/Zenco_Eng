@@ -6,12 +6,13 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { Menu, X, ChevronDown, Phone, Mail, Search, MessageCircle, Settings, Factory } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SITE_CONFIG, NAV_LINKS, AVAILABILITY_LABELS, INDUSTRIES } from '@/lib/constants'
+import { SITE_CONFIG, NAV_LINKS, AVAILABILITY_LABELS } from '@/lib/constants'
+import { INDUSTRY_PAGES, type IndustryPage } from '@/lib/navigation-content'
 import MobileMenu from './MobileMenu'
 import Logo from '@/components/shared/Logo'
 import ThemeToggle from '@/components/shared/ThemeToggle'
-import { getCategories, getIndustries, getProducts } from '@/lib/api'
-import type { Category, Industry, ProductListItem } from '@/types'
+import { getCategories, getProducts } from '@/lib/api'
+import type { Category, ProductListItem } from '@/types'
 import { whatsappHref } from '@/components/products/product-helpers'
 
 export default function Header() {
@@ -23,7 +24,7 @@ export default function Header() {
   const [searchResults, setSearchResults] = useState<ProductListItem[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
-  const [industries, setIndustries] = useState<Industry[]>([])
+  const industries: IndustryPage[] = INDUSTRY_PAGES
   const pathname = usePathname()
   const megaRef = useRef<HTMLDivElement>(null)
   const megaCloseTimer = useRef<number | null>(null)
@@ -54,9 +55,6 @@ export default function Header() {
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategories([]))
-    getIndustries()
-      .then(data => setIndustries(data.length ? data : INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
-      .catch(() => setIndustries(INDUSTRIES.map((i, idx) => ({ ...i, id: String(idx), tagline: '', description: '', short_description: '', hero_image: null, challenges: [], solutions: [], relevant_products: [], sort_order: idx, is_active: true, seo_title: '', seo_description: '', created_at: '' }))))
   }, [])
 
   useEffect(() => {
@@ -328,7 +326,7 @@ export default function Header() {
                                 <Factory size={14} className="text-primary dark:text-accent" />
                               </div>
                               <span className="text-sm font-medium text-gray-700 dark:text-[#cbd5e1] group-hover/item:text-accent transition-colors leading-snug">
-                                {industry.name}
+                                {industry.title}
                               </span>
                             </Link>
                           ))}

@@ -68,15 +68,15 @@ export const PRODUCT_CATEGORIES = [
 ] as const
 
 export const INDUSTRIES = [
-  { name: 'Steel & Metal Manufacturing', slug: 'steel-metal-manufacturing', icon: 'Factory' },
-  { name: 'Cement & Lime Processing', slug: 'cement-lime-processing', icon: 'Construction' },
-  { name: 'Glass Manufacturing', slug: 'glass-manufacturing', icon: 'Flame' },
-  { name: 'Power Generation & Energy', slug: 'power-generation-energy', icon: 'Power' },
-  { name: 'Chemicals & Petrochemicals', slug: 'chemicals-petrochemicals', icon: 'Droplets' },
-  { name: 'Pulp & Paper Mills', slug: 'pulp-paper-mills', icon: 'FileText' },
-  { name: 'Food & Beverage Processing', slug: 'food-beverage-processing', icon: 'UtensilsCrossed' },
-  { name: 'Waste Incineration & Cremation', slug: 'waste-incineration-cremation', icon: 'Flame' },
-  { name: 'Boiler & Furnace Contractors', slug: 'boiler-furnace-contractors', icon: 'Wrench' },
+  { name: 'Steel & Metal Manufacturing', slug: 'steel-industry', icon: 'Factory' },
+  { name: 'Power Generation & Energy', slug: 'power-plants', icon: 'Zap' },
+  { name: 'Textile & Fibre Processing', slug: 'textile-industry', icon: 'Layers' },
+  { name: 'Chemicals & Petrochemicals', slug: 'petrochemical-industry', icon: 'FlaskConical' },
+  { name: 'Ceramics & Lime Processing', slug: 'ceramics-industry', icon: 'Flame' },
+  { name: 'Glass Manufacturing', slug: 'glass-industry', icon: 'GlassWater' },
+  { name: 'Oil & Gas Processing', slug: 'oil-gas', icon: 'Droplets' },
+  { name: 'Sugar Processing & Agro-Industry', slug: 'sugar-industry', icon: 'Leaf' },
+  { name: 'Mining & Minerals Processing', slug: 'mining', icon: 'Pickaxe' },
 ] as const
 
 export const COMPANY_STATS = [

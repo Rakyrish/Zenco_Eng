@@ -82,7 +82,7 @@ class BlogPostDetailSerializer(serializers.ModelSerializer):
             "dateModified": obj.updated_at.isoformat(),
             "author": {
                 "@type": "Person",
-                "name": obj.author_name or (obj.author.full_name if obj.author else "Zenco Engineering Team")
+                "name": obj.author_name or (obj.author.get_full_name() if obj.author else "Zenco Engineering Team")
             },
             "publisher": {
                 "@type": "Organization",

@@ -7,7 +7,7 @@ import { SITE_CONFIG } from '@/lib/constants'
  * - Allow all public pages for crawling
  * - Block admin, API, internal Next.js routes
  * - Allow Googlebot, Bingbot, and other major crawlers
- * - Block AI training crawlers
+ * - Allow AI answer-engine crawlers (GPTBot, Google-Extended, CCBot) for AI visibility
  * - Reference sitemap for discovery
  */
 export default function robots(): MetadataRoute.Robots {
@@ -35,15 +35,18 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: 'GPTBot',
-        disallow: '/',
+        allow: '/',
+        disallow: ['/admin/', '/api/'],
       },
       {
         userAgent: 'CCBot',
-        disallow: '/',
+        allow: '/',
+        disallow: ['/admin/', '/api/'],
       },
       {
         userAgent: 'Google-Extended',
-        disallow: '/',
+        allow: '/',
+        disallow: ['/admin/', '/api/'],
       },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,

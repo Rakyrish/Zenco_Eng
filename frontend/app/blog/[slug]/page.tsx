@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { ArrowLeft, Calendar, User, Clock, CheckCircle, ChevronDown } from 'lucide-react'
 import { getBlogPostBySlug, getAllBlogPosts } from '@/lib/api'
 import { generatePageMetadata } from '@/lib/metadata'
@@ -41,9 +42,17 @@ export async function generateStaticParams() {
 export default async function BlogDetailPage({ params }: BlogPageProps) {
   const { slug } = await params
 
+  let post: Awaited<ReturnType<typeof getBlogPostBySlug>>
   try {
-    const post = await getBlogPostBySlug(slug)
+    post = await getBlogPostBySlug(slug)
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('API error 404')) {
+      notFound()
+    }
+    throw error
+  }
 
+  {
     const breadcrumbs = [
       { name: 'Home', item: SITE_CONFIG.url },
       { name: 'Blog', item: `${SITE_CONFIG.url}/blog` },
@@ -229,14 +238,6 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
             </Link>
           </div>
         </div>
-      </div>
-    )
-  } catch {
-    return (
-      <div className="min-h-screen bg-surface flex items-center justify-center flex-col px-4 text-center">
-        <h1 className="text-2xl font-bold text-primary mb-2">Article Not Found</h1>
-        <p className="text-gray-500 mb-6">The blog post you are looking for has been archived or does not exist.</p>
-        <Link href="/blog" className="btn-primary">Back to Blog</Link>
       </div>
     )
   }

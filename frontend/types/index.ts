@@ -25,15 +25,22 @@ export interface ProductListItem {
   image: string | null
   availability: 'in_stock' | 'limited' | 'out_of_stock' | 'on_order'
   stock_quantity?: number
+  price_per_unit: string | null // DRF serializes DecimalField as a string (COERCE_DECIMAL_TO_STRING)
+  price_currency: string
   is_featured: boolean
   regions_available: string[]
   created_at: string
   updated_at: string
 }
 
-export interface ProductDetail extends Omit<ProductListItem, 'category'> {
+export interface ProductDetail extends Omit<ProductListItem, 'category' | 'category_name' | 'category_slug'> {
   description: string
   category: Category
+  // ProductDetailSerializer nests category as an object and does not send the flat
+  // category_name/category_slug strings that ProductListSerializer sends — keep these
+  // optional here so callers don't assume they exist (see product-helpers.ts productAlt).
+  category_name?: string
+  category_slug?: string
   specifications: Record<string, string>
   applications: string[]
   gallery: string[]

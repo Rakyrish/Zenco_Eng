@@ -28,7 +28,10 @@ export function generatePageMetadata({
   const ogImage = image || `${SITE_CONFIG.url}/og-image.png`
 
   return {
-    title: `${title} | ${SITE_CONFIG.fullName}`,
+    // `absolute` bypasses the root layout's title template — without it, Next.js appends
+    // "%s | {fullName}" from RootLayout on top of the brand suffix already added here,
+    // producing "X | Zenco Systems | Zenco Systems" in every <title> tag site-wide.
+    title: { absolute: `${title} | ${SITE_CONFIG.fullName}` },
     description,
     keywords: [...SITE_CONFIG.defaultKeywords, ...keywords].join(', '),
     authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
@@ -123,9 +126,22 @@ export function localBusinessSchema() {
     telephone: SITE_CONFIG.phone,
     email: SITE_CONFIG.email,
     description: SITE_CONFIG.description,
-    priceRange: SITE_CONFIG.currency,
+    priceRange: 'KSh 150 - KSh 500,000+',
     currenciesAccepted: SITE_CONFIG.acceptedCurrencies,
-    openingHours: SITE_CONFIG.openingHours,
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '08:00',
+        closes: '17:00',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Saturday'],
+        opens: '09:00',
+        closes: '13:00',
+      },
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: SITE_CONFIG.address.street,
@@ -150,6 +166,8 @@ export function productSchema(product: {
   mpn?: string
   category_name?: string
   specifications?: Record<string, string>
+  price_per_unit?: string | null
+  price_currency?: string
 }) {
   const specProperties = product.specifications
     ? Object.entries(product.specifications).map(([key, value]) => ({
@@ -172,13 +190,21 @@ export function productSchema(product: {
     },
     sku: product.sku || `ZNC-${product.slug.toUpperCase().slice(0, 8)}`,
     mpn: product.mpn || `MPN-${product.slug.toUpperCase().slice(0, 8)}`,
-    category: product.category_name || 'Industrial Equipment',
+    category: product.category_name || 'Refractory & Insulation',
     ...(specProperties.length > 0 && { additionalProperty: specProperties }),
     offers: {
       '@type': 'Offer',
-      price: '0.00', // quote required
-      priceCurrency: SITE_CONFIG.currency,
-      priceValidUntil: '2027-12-31',
+      ...(product.price_per_unit
+        ? {
+            price: Number(product.price_per_unit).toFixed(2),
+            priceCurrency: product.price_currency || SITE_CONFIG.currency,
+          }
+        : {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              description: 'Contact for quotation',
+            },
+          }),
       availability:
         product.availability === 'in_stock'
           ? 'https://schema.org/InStock'

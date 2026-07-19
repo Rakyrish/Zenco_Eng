@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Download, Mail, MessageCircle, Phone, Send, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Download, Factory, Mail, MessageCircle, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { ProductDetail } from '@/types'
 import { AVAILABILITY_LABELS, SITE_CONFIG } from '@/lib/constants'
 import ProductCard from './ProductCard'
@@ -29,6 +30,14 @@ function compactText(value: string, maxLength = 260) {
   if (text.length <= maxLength) return text
   const sentence = text.slice(0, maxLength).match(/^.*?[.!?](?=\s|$)/)?.[0]
   return sentence || `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}...`
+}
+
+function productHighlightGroups(benefits: string[], features: string[], industries: string[]): { title: string; items: string[]; Icon: LucideIcon }[] {
+  return [
+    { title: 'Benefits', items: benefits, Icon: CheckCircle2 },
+    { title: 'Product Features', items: features, Icon: Sparkles },
+    { title: 'Industries Served', items: industries, Icon: Factory },
+  ].filter(group => group.items.length > 0)
 }
 
 function firstRecordFromSchema(...values: unknown[]): Record<string, string> {
@@ -87,7 +96,13 @@ export default function ProductDetailExperience({ product }: { product: ProductD
     ].map(([key, value]) => [key, String(value || '').trim()]).filter(([, value]) => value),
   )
   const technicalDataSheet: Record<string, string> = Object.keys(explicitTds).length ? explicitTds : fallbackTds
+  // Merge structured `specifications` (manually entered) with the AI-generated TDS into one
+  // table — these two previously rendered as separate, near-duplicate sections on the page
+  // (e.g. "Density" appearing twice), which reads as redundant, low-quality content to both
+  // users and Google. `specifications` wins on key collisions since it's the human-verified source.
+  const combinedSpecs: Record<string, string> = { ...technicalDataSheet, ...(product.specifications || {}) }
   const displayDescription = compactText(product.description || product.short_description)
+  const availabilityRegions = product.regions_available?.length ? product.regions_available : ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret']
   const whatsappProduct = {
     name: product.name,
     slug: product.slug,
@@ -115,13 +130,17 @@ export default function ProductDetailExperience({ product }: { product: ProductD
     <div className="min-h-screen bg-zinc-50 pb-20">
       <section className="border-b border-zinc-200 bg-white">
         <div className="container-xl px-4 py-8">
-          <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-500">
-            <Link href="/" className="hover:text-accent">Home</Link>
-            <span>/</span>
-            <Link href="/products" className="hover:text-accent">Products</Link>
-            <span>/</span>
-            <Link href={`/products/category/${product.category.slug}`} className="hover:text-accent">{product.category.name}</Link>
-          </div>
+          <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-500">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link href="/" className="hover:text-accent">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/products" className="hover:text-accent">Products</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href={`/products/category/${product.category.slug}`} className="hover:text-accent">{product.category.name}</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-primary">{product.name}</li>
+            </ol>
+          </nav>
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
             <ProductGallery product={product} />
@@ -141,6 +160,12 @@ export default function ProductDetailExperience({ product }: { product: ProductD
 
               <h1 className="max-w-3xl text-3xl font-black leading-tight text-primary md:text-5xl">{product.name}</h1>
               <p className="mt-4 max-w-3xl text-lg font-semibold leading-relaxed text-zinc-600">{product.short_description}</p>
+              {product.price_per_unit != null && (
+                <p className="mt-3 text-2xl font-black text-primary">
+                  From {product.price_currency || SITE_CONFIG.currency} {Number(product.price_per_unit).toLocaleString()}
+                  <span className="ml-2 text-sm font-semibold text-zinc-500">per unit — request a bulk quote</span>
+                </p>
+              )}
               <p className="mt-5 max-w-3xl text-sm leading-7 text-zinc-600">{displayDescription}</p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -185,7 +210,7 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
             <h2 className="text-xl font-black text-primary">Technical Specifications</h2>
             <div className="mt-5 divide-y divide-zinc-100">
-              {Object.keys(product.specifications || {}).length ? Object.entries(product.specifications).map(([key, value]) => (
+              {Object.keys(combinedSpecs).length ? Object.entries(combinedSpecs).map(([key, value]) => (
                 <div key={key} className="grid grid-cols-[0.9fr_1.1fr] gap-4 py-3 text-sm">
                   <span className="font-semibold text-zinc-500">{key}</span>
                   <span className="font-bold text-primary">{value}</span>
@@ -207,31 +232,32 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           </div>
         </section>
 
-        {!!Object.keys(technicalDataSheet).length && (
-          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-primary">Technical Data Sheet (TDS)</h2>
-            <div className="mt-5 divide-y divide-zinc-100">
-              {Object.entries(technicalDataSheet).map(([key, value]) => (
-                <div key={key} className="grid grid-cols-[0.9fr_1.1fr] gap-4 py-3 text-sm">
-                  <span className="font-semibold text-zinc-500">{key}</span>
-                  <span className="font-bold text-primary">{value}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-black text-primary">Available Across Nairobi, Kenya & East Africa</h2>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+            {product.name} is supplied from our Nairobi facility to buyers across Kenya and neighbouring East African markets, with regional delivery and installation support coordinated by our technical team.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {availabilityRegions.map(region => (
+              <span key={region} className="rounded-full border border-accent/20 bg-accent/5 px-3 py-1.5 text-xs font-bold text-primary">
+                {region}
+              </span>
+            ))}
+          </div>
+        </section>
 
         {(benefits.length || features.length || industries.length) && (
           <section className="grid gap-6 md:grid-cols-3">
-            {[
-              ['Benefits', benefits],
-              ['Product Features', features],
-              ['Industries Served', industries],
-            ].map(([title, items]) => (
-              <div key={title as string} className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-black text-primary">{title as string}</h2>
-                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-zinc-600">
-                  {(items as string[]).slice(0, 8).map(item => <li key={item}>- {item}</li>)}
+            {productHighlightGroups(benefits, features, industries).map(({ title, items, Icon }) => (
+              <div key={title} className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-black text-primary">{title}</h2>
+                <ul className="mt-4 space-y-3">
+                  {items.slice(0, 8).map(item => (
+                    <li key={item} className="flex gap-2.5 text-sm leading-relaxed text-zinc-600">
+                      <Icon className="mt-0.5 shrink-0 text-accent" size={16} />
+                      {item}
+                    </li>
+                  ))}
                 </ul>
               </div>
             ))}

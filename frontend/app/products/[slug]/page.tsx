@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import ProductDetailExperience from '@/components/products/ProductDetailExperience'
 import { getProductBySlug, getProducts, getAllProducts } from '@/lib/api'
 import { breadcrumbSchema, faqSchema, generatePageMetadata, productSchema } from '@/lib/metadata'
@@ -64,44 +64,45 @@ export async function generateStaticParams() {
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params
 
+  let product: Awaited<ReturnType<typeof getProductBySlug>>
   try {
-    const product = await getProductBySlug(slug)
-    const faqs = faqsFromSchema(product.schema_data?.faq_section)
-    const breadcrumbs = [
-      { name: 'Home', href: '/' },
-      { name: 'Products', href: '/products' },
-      { name: product.category.name, href: `/products/category/${product.category.slug}` },
-      { name: product.name, href: `/products/${product.slug}` },
-    ]
-
-    return (
-      <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(productSchema({
-              name: product.name,
-              description: product.short_description,
-              image: product.image || undefined,
-              slug: product.slug,
-              availability: product.availability,
-              category_name: product.category.name,
-              specifications: product.specifications || undefined,
-            })),
-          }}
-        />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema(breadcrumbs)) }} />
-        {!!faqs.length && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqs)) }} />}
-        <ProductDetailExperience product={product} />
-      </>
-    )
-  } catch {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 text-center">
-        <h1 className="text-2xl font-black text-primary">Product Not Found</h1>
-        <p className="mb-6 mt-2 max-w-md text-sm text-zinc-500">The product you are looking for does not exist or is not currently published.</p>
-        <Link href="/products" className="btn-primary">Back to Catalog</Link>
-      </div>
-    )
+    product = await getProductBySlug(slug)
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('API error 404')) {
+      notFound()
+    }
+    throw error
   }
+
+  const faqs = faqsFromSchema(product.schema_data?.faq_section)
+  const breadcrumbs = [
+    { name: 'Home', href: '/' },
+    { name: 'Products', href: '/products' },
+    { name: product.category.name, href: `/products/category/${product.category.slug}` },
+    { name: product.name, href: `/products/${product.slug}` },
+  ]
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema({
+            name: product.name,
+            description: product.short_description,
+            image: product.image || undefined,
+            slug: product.slug,
+            availability: product.availability,
+            category_name: product.category.name,
+            specifications: product.specifications || undefined,
+            price_per_unit: product.price_per_unit,
+            price_currency: product.price_currency,
+          })),
+        }}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema(breadcrumbs)) }} />
+      {!!faqs.length && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqs)) }} />}
+      <ProductDetailExperience product={product} />
+    </>
+  )
 }

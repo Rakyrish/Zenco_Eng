@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { ArrowRight, CheckCircle, MessageCircle } from 'lucide-react'
 import { INDUSTRY_PAGES, industryBySlug } from '@/lib/navigation-content'
 import { SITE_CONFIG } from '@/lib/constants'
@@ -63,25 +64,7 @@ export default async function IndustryDetailPage({ params }: IndustryDetailProps
   const industry = getIndustryDetails(slug)
 
   if (!industry) {
-    return (
-      <main className="min-h-screen bg-zinc-50 py-16">
-        <div className="container-xl px-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.24em] text-accent">Industry Guidance</p>
-          <h1 className="mt-3 text-3xl font-black text-primary">Industry Not Listed</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-zinc-600">
-            This industry page is not available, but our team can still recommend products, services, and quotation support for your operation.
-          </p>
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/industries" className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-black text-white hover:bg-primary-600">
-              Browse Industries
-            </Link>
-            <Link href="/contact?type=quote" className="inline-flex h-11 items-center justify-center rounded-md border border-zinc-200 bg-white px-5 text-sm font-black text-primary hover:border-accent">
-              Request Guidance
-            </Link>
-          </div>
-        </div>
-      </main>
-    )
+    notFound()
   }
 
   const breadcrumbs = [

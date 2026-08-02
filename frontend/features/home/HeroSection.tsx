@@ -4,19 +4,26 @@ import Link from 'next/link'
 import { ArrowRight, Settings, Cpu, ShieldCheck } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 
-const STATS = [
-  { value: '5,000+', sub: 'Products', color: 'text-accent' },
-  { value: '100%', sub: 'Quality', color: 'text-white' },
-  { value: '150+', sub: 'Clients', color: 'text-accent' },
-]
-
 const TRUST_BADGES = [
   { icon: ShieldCheck, label: 'KEBS Certified' },
-  { icon: Settings, label: 'OEM Parts' },
-  { icon: Cpu, label: 'Automation Ready' },
+  { icon: Settings, label: 'Technical Support' },
+  { icon: Cpu, label: 'Bulk Stock Available' },
 ]
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  productCount: number
+  clientCount: number
+}
+
+export default function HeroSection({ productCount, clientCount }: HeroSectionProps) {
+  const stats = [
+    { value: productCount.toLocaleString(), sub: productCount === 1 ? 'Product' : 'Products', color: 'text-accent' },
+    { value: '100%', sub: 'Quality', color: 'text-white' },
+    clientCount > 0
+      ? { value: clientCount.toLocaleString(), sub: clientCount === 1 ? 'Client' : 'Clients', color: 'text-accent' }
+      : { value: SITE_CONFIG.serviceArea, sub: 'Service Area', color: 'text-accent' },
+  ]
+
   return (
     <section
 
@@ -37,27 +44,27 @@ export default function HeroSection() {
           {/* Live badge */}
           {/* <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/25 bg-accent/10 text-accent text-xs font-bold uppercase tracking-widest animate-fade-in">
             <span className="flex h-2 w-2 rounded-full bg-accent animate-ping" />
-            Leading Engineering Equipment Supplier — {SITE_CONFIG.serviceArea}
+            Leading Refractory &amp; Insulation Supplier — {SITE_CONFIG.serviceArea}
           </div> */}
 
           {/* Main headline */}
           <h1 className="font-display text-4xl md:text-5xl lg:text-display-lg text-white leading-tight tracking-tight animate-fade-up animate-delay-100">
-            Industrial Equipment &amp; Engineering Solutions for{' '}
+            Insulation &amp; Refractory Solutions for{' '}
             <span className="text-accent underline decoration-accent/30 decoration-wavy underline-offset-8">
               {SITE_CONFIG.serviceArea}
             </span>
           </h1>
 
           <p className="text-lg text-gray-300 max-w-xl mx-auto lg:mx-0 leading-relaxed animate-fade-up animate-delay-200">
-            {SITE_CONFIG.name} supplies pumps, compressors, motors, generators, automation systems,
-            safety equipment, and industrial spares across {SITE_CONFIG.serviceArea} — with OEM
-            warranties, technical support, and rapid delivery.
+            {SITE_CONFIG.name} supplies refractory bricks, castables, ceramic fibre, calcium silicate,
+            mineral wool, and high-temperature gaskets across {SITE_CONFIG.serviceArea} — with technical
+            specification support and rapid delivery for kilns, furnaces, and boilers.
           </p>
 
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start animate-fade-up animate-delay-300">
             <Link href="/products" className="btn-primary btn-lg w-full sm:w-auto shadow-glow-accent">
-              Browse Equipment Catalog
+              Browse Product Catalog
               <ArrowRight size={18} />
             </Link>
             <Link
@@ -90,7 +97,7 @@ export default function HeroSection() {
               <div className="flex items-start justify-between mb-8">
                 <div>
                   <p className="text-accent text-xs font-bold uppercase tracking-widest mb-1">Engineering Profile</p>
-                  <h3 className="text-white font-display text-xl font-bold">{SITE_CONFIG.name}</h3>
+                  <span className="block text-white font-display text-xl font-bold">{SITE_CONFIG.name}</span>
                 </div>
                 <span className="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/25 flex items-center justify-center">
                   <Settings size={20} className="text-accent animate-spin-slow" />
@@ -104,7 +111,7 @@ export default function HeroSection() {
                 <div className="absolute w-16 h-16 rounded-full bg-accent/20 blur-lg animate-pulse-glow" />
                 <div className="relative text-center z-10">
                   <Settings size={40} className="text-accent mx-auto mb-1 animate-spin-slow" />
-                  <p className="text-[10px] text-accent/80 uppercase tracking-widest font-bold">OEM Certified</p>
+                  <p className="text-[10px] text-accent/80 uppercase tracking-widest font-bold">KEBS Certified</p>
                 </div>
                 {/* Orbiting dot */}
                 <div className="absolute w-40 h-40 rounded-full animate-spin-slow">
@@ -114,7 +121,7 @@ export default function HeroSection() {
 
               {/* Bottom stats */}
               <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-white/10">
-                {STATS.map(s => (
+                {stats.map(s => (
                   <div key={s.sub} className="text-center">
                     <p className={`font-display text-lg font-bold ${s.color}`}>{s.value}</p>
                     <p className="text-white/40 text-[9px] uppercase tracking-widest font-bold mt-0.5">{s.sub}</p>
@@ -128,7 +135,7 @@ export default function HeroSection() {
               Approved
             </div>
             <div className="absolute -bottom-4 -right-4 bg-primary/90 backdrop-blur-sm text-accent text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl border border-accent/30 shadow-lg animate-float" style={{ animationDelay: '1.2s' }}>
-              24/7 Support
+              Nairobi Based
             </div>
           </div>
         </div>

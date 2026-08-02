@@ -1,4 +1,5 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Alice } from 'next/font/google'
 import { SITE_CONFIG } from '@/lib/constants'
 import { organizationSchema, localBusinessSchema, websiteSchema } from '@/lib/metadata'
 import ThemeProvider from '@/components/shared/ThemeProvider'
@@ -6,6 +7,26 @@ import PublicChrome from '@/components/layout/PublicChrome'
 import GoogleAnalytics from '@/components/shared/GoogleAnalytics'
 import WebVitalsReporter from '@/components/shared/WebVitalsReporter'
 import './globals.css'
+
+// Self-hosted at build time. Previously loaded with a CSS @import inside
+// globals.css, which is the slowest possible path: the browser had to fetch
+// and parse the stylesheet before it could even discover the font request,
+// serialising two round trips on the critical path. next/font also emits
+// size-adjust fallback metrics, removing the layout shift on swap.
+const alice = Alice({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-alice',
+  fallback: ['Georgia', 'serif'],
+})
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0f1c' },
+  ],
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
@@ -74,7 +95,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={alice.variable} suppressHydrationWarning>
       <head>
         {/* Inline script to prevent theme flashing */}
         <script
@@ -118,9 +139,8 @@ export default function RootLayout({
             __html: JSON.stringify(localBusinessSchema()),
           }}
         />
-        {/* Preconnect for fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Fonts are self-hosted via next/font — no third-party origin to
+            preconnect to. Only the API origin is worth a hint now. */}
         <link rel="dns-prefetch" href={SITE_CONFIG.apiUrl} />
       </head>
       <body className="font-sans antialiased bg-surface text-gray-900 transition-colors duration-300 ease-in-out">

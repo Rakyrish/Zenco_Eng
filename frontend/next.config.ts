@@ -93,6 +93,11 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // 1 year, covering apex + www (the only hostnames served).
+          // 'preload' is deliberately omitted: submitting to the browser
+          // preload list is effectively irreversible, so it should be a
+          // conscious decision once HSTS has run cleanly for a while.
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           {
@@ -135,6 +140,37 @@ const nextConfig: NextConfig = {
     return process.env.NODE_ENV === 'development'
       ? [{ source: '/api/:path*', destination: `${apiUrl.replace(/\/$/, '')}/:path*` }]
       : []
+  },
+
+  // Phase 4 SEO-remediation dedup (2026-07) — permanent redirects from
+  // consolidated/renamed duplicate product slugs to their surviving canonical.
+  // See backend/apps/products/management/commands/apply_product_dedup.py for
+  // which rows these correspond to.
+  async redirects() {
+    const productRedirects: [string, string][] = [
+      ['calcium-silicate-board-supplier-kenya', 'calcium-silicate-board'],
+      ['calcium-silicate-board-supplier-nairobi', 'calcium-silicate-board'],
+      ['calcium-silicate-insulation-board-in-kenya-uganda-tanzania', 'calcium-silicate-insulation-board'],
+      ['calcium-silicate-insulation-board-supplier-nairobi', 'calcium-silicate-insulation-board'],
+      ['ceramic-fiber-blanket-in-kenya-uganda-tanzania', 'ceramic-fiber-blanket'],
+      ['ceramic-fiber-blanket-supplier-kenya', 'ceramic-fiber-blanket'],
+      ['high-temperature-textile-supplier-nairobi', 'high-temperature-textile'],
+      ['high-temperature-textile-rollnairobi', 'high-temperature-textile-roll'],
+      ['high-temperature-textile-roll-supplier-nairobi', 'high-temperature-textile-roll'],
+      ['high-temperature-textile-rope-supplier-nairobi', 'high-temperature-textile-rope'],
+      ['high-temperature-textile-rope-supplier', 'high-temperature-textile-rope'],
+      ['high-temperature-insulation-blanket-supplier-nairobi', 'high-temperature-insulation-blanket'],
+      ['high-temperature-insulation-blanketnairobi', 'high-temperature-insulation-blanket'],
+      ['high-alumina-refractory-castable-supplier-nairobi', 'high-alumina-refractory-castable'],
+      ['high-alumina-refractory-castable-supplier-nairobi-kenya', 'high-alumina-refractory-castable'],
+      ['refractory-brick-supplier-nairobi', 'refractory-brick'],
+      ['refractory-brick-supply-nairobi', 'refractory-brick'],
+    ]
+    return productRedirects.map(([from, to]) => ({
+      source: `/products/${from}`,
+      destination: `/products/${to}`,
+      permanent: true,
+    }))
   },
 
   ...(process.env.ANALYZE === 'true' && {

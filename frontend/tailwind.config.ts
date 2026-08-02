@@ -61,8 +61,8 @@ const config: Config = {
       },
 
       fontFamily: {
-        sans: ['Alice', 'Georgia', 'serif'],
-        display: ['Alice', 'Georgia', 'serif'],
+        sans: ['var(--font-alice)', 'Georgia', 'serif'],
+        display: ['var(--font-alice)', 'Georgia', 'serif'],
         mono: ['ui-monospace', 'Cascadia Code', 'Fira Code', 'monospace'],
       },
 

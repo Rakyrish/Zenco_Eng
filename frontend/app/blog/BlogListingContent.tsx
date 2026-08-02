@@ -61,9 +61,9 @@ export default function BlogListingContent({ initialPosts }: BlogListingContentP
                   </span>
                 </div>
 
-                <h3 className="text-xl font-bold text-primary mb-3 line-clamp-2 leading-snug group-hover:text-accent transition-colors">
+                <h2 className="text-xl font-bold text-primary mb-3 line-clamp-2 leading-snug group-hover:text-accent transition-colors">
                   <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                </h3>
+                </h2>
                 <p className="text-sm text-gray-500 line-clamp-3 leading-relaxed mb-6">
                   {post.excerpt}
                 </p>

@@ -230,7 +230,9 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
           {/* CTA Strip */}
           <div className="max-w-4xl mx-auto bg-gradient-hero rounded-3xl p-8 text-white mt-12 flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl border border-white/10">
             <div className="space-y-1 text-center md:text-left">
-              <h4 className="font-bold text-lg">Need Industrial Engineering Support?</h4>
+              {/* h3, not h4 — the preceding heading is the h2 "Related Products",
+                  and skipping a level broke the document outline on every post. */}
+              <h3 className="font-bold text-lg">Need Industrial Engineering Support?</h3>
               <p className="text-xs text-white/70">Schedule a technical assessment at your facility with our engineering team.</p>
             </div>
             <Link href="/contact?type=technical" className="btn-primary flex items-center gap-2 whitespace-nowrap shadow-glow-accent">

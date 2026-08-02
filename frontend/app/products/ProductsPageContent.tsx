@@ -1,13 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState, Suspense } from 'react'
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Filter, MessageCircle, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Filter, Search, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '@/components/products/ProductCard'
-import { whatsappHref } from '@/components/products/product-helpers'
 import { getCategories, getProducts } from '@/lib/api'
-import { SITE_CONFIG } from '@/lib/constants'
 import type { Category, ProductListItem } from '@/types'
 
 const sortOptions = [
@@ -17,18 +15,30 @@ const sortOptions = [
   { label: 'Popular', value: '-sort_order' },
 ]
 
-function ProductsContent() {
+type ProductsPageContentProps = {
+  initialProducts: ProductListItem[]
+  initialCategories: Category[]
+  initialHasMore: boolean
+}
+
+function ProductsContent({ initialProducts, initialCategories, initialHasMore }: ProductsPageContentProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [products, setProducts] = useState<ProductListItem[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
+  const [products, setProducts] = useState<ProductListItem[]>(initialProducts)
+  const [categories, setCategories] = useState<Category[]>(initialCategories)
   const [search, setSearch] = useState(searchParams.get('search') || '')
   const [category, setCategory] = useState(searchParams.get('category') || 'all')
   const [availability, setAvailability] = useState(searchParams.get('availability') || 'all')
   const [sort, setSort] = useState(searchParams.get('sort') || sortOptions[0].value)
   const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [hasMore, setHasMore] = useState(initialHasMore)
+  const [loading, setLoading] = useState(false)
+  // The server already rendered page 1 unfiltered. Skip the duplicate fetch on
+  // mount unless the URL arrived carrying filters.
+  const skipInitialFetch = useRef(
+    !searchParams.get('search') && !searchParams.get('category') &&
+    !searchParams.get('availability') && !searchParams.get('sort'),
+  )
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -40,6 +50,10 @@ function ProductsContent() {
   }, [availability, category, router, search, sort])
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false
+      return
+    }
     async function load() {
       setLoading(true)
       setPage(1)
@@ -102,34 +116,6 @@ function ProductsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-20">
-      <section className="border-b border-zinc-200 bg-white">
-        <div className="container-xl px-4 py-10">
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-500">
-            <Link href="/" className="hover:text-accent">Home</Link>
-            <span>/</span>
-            <span className="text-primary">Products</span>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.28em] text-accent">Industrial equipment catalog</p>
-              <h1 className="mt-3 max-w-4xl text-4xl font-black leading-tight text-primary md:text-6xl">Premium Industrial Equipment Catalog</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-600 md:text-base">
-                Browse {SITE_CONFIG.name} products by category, application, availability, and procurement need across {SITE_CONFIG.serviceArea}.
-              </p>
-            </div>
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-5">
-              <p className="text-sm font-black text-primary">Need bulk supply guidance?</p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500">Send the product name, destination, quantity, and packaging preference.</p>
-              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-green-600 text-sm font-black text-white hover:bg-green-700">
-                <MessageCircle size={17} />
-                WhatsApp Sales
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <div className="container-xl px-4 py-8">
         <div className="mb-6 grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm lg:grid-cols-[1fr_180px_180px_190px]">
           <div className="relative">
@@ -150,10 +136,10 @@ function ProductsContent() {
                 {suggestions.map(product => (
                   <Link key={product.id} href={`/products/${product.slug}`} className="flex items-center gap-3 border-b border-zinc-100 p-3 last:border-b-0 hover:bg-zinc-50">
                     <span className="h-10 w-12 overflow-hidden rounded bg-zinc-100">
-                      {product.image && <img src={product.image} alt={product.name} className="h-full w-full object-cover" loading="lazy" />}
+                      {product.image && <img src={product.image} alt={product.display_name || product.name} className="h-full w-full object-cover" loading="lazy" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold text-primary">{product.name}</span>
+                      <span className="block truncate text-sm font-bold text-primary">{product.display_name || product.name}</span>
                       <span className="block text-xs text-zinc-500">{product.category_name}</span>
                     </span>
                   </Link>
@@ -216,29 +202,14 @@ function ProductsContent() {
           </div>
         )}
 
-        {!!categories.length && (
-          <section className="mt-12">
-            <h2 className="text-2xl font-black text-primary">Category Catalogs</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {categories.map(item => (
-                <Link key={item.slug} href={`/products/category/${item.slug}`} className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-accent hover:shadow-lg">
-                  <span className="text-xs font-black uppercase tracking-widest text-accent">{item.product_count} products</span>
-                  <h3 className="mt-2 text-lg font-black text-primary">{item.name}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-500">{item.description || `Browse ${item.name} equipment supplied by ${SITE_CONFIG.name}.`}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
       </div>
-    </div>
   )
 }
 
-export default function ProductsPage() {
+export default function ProductsPageContent(props: ProductsPageContentProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-zinc-50" />}>
-      <ProductsContent />
+    <Suspense fallback={<div className="container-xl px-4 py-8" />}>
+      <ProductsContent {...props} />
     </Suspense>
   )
 }

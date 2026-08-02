@@ -1,7 +1,8 @@
 'use client'
 // ─── Zenco Admin — Custom Hooks ───────────────────────────────────────────
 import { useState, useEffect, useCallback, useRef } from 'react'
-import type { ToastMessage, ToastType } from './types'
+import { App as AntApp } from 'antd'
+import type { ToastType } from './types'
 
 // ── useAdminFetch ─────────────────────────────────────────────────────────
 /** Generic data-fetching hook with loading, error, and refresh states */
@@ -44,29 +45,36 @@ export function useDebounce<T>(value: T, delay = 400): T {
 }
 
 // ── useToast ──────────────────────────────────────────────────────────────
-/** Global toast notification manager */
+/**
+ * Admin notifications, backed by antd.
+ *
+ * This previously held its own useState array of toasts. Because it is a plain
+ * hook rather than a context, every caller got a *separate* array — the admin
+ * layout rendered ToastContainer from its own copy, so nothing a page raised
+ * ever appeared on screen. Notifications were silently dropped across the
+ * whole dashboard.
+ *
+ * Delegating to antd's App context fixes that for every existing caller
+ * without changing the call sites: the { success, error, warning, info }
+ * shape is unchanged.
+ *
+ * Requires an <App> ancestor — supplied by AdminAntdProvider in the admin
+ * layout. Outside that boundary antd falls back to its static methods, which
+ * still display but ignore ConfigProvider theming.
+ */
 export function useToast() {
-  const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const { notification } = AntApp.useApp()
 
-  const show = useCallback((type: ToastType, title: string, message?: string, duration = 4000) => {
-    const id = `toast-${Date.now()}-${Math.random()}`
-    const toast: ToastMessage = { id, type, title, message, duration }
-    setToasts(prev => [...prev, toast])
-    if (duration > 0) {
-      setTimeout(() => dismiss(id), duration)
-    }
-  }, [])
-
-  const dismiss = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id))
-  }, [])
+  const show = useCallback((type: ToastType, title: string, message?: string, duration = 4) => {
+    notification.open({ type, message: title, description: message, duration })
+  }, [notification])
 
   const success = useCallback((title: string, message?: string) => show('success', title, message), [show])
   const error = useCallback((title: string, message?: string) => show('error', title, message), [show])
   const warning = useCallback((title: string, message?: string) => show('warning', title, message), [show])
   const info = useCallback((title: string, message?: string) => show('info', title, message), [show])
 
-  return { toasts, show, dismiss, success, error, warning, info }
+  return { show, success, error, warning, info }
 }
 
 // ── useConfirm ────────────────────────────────────────────────────────────

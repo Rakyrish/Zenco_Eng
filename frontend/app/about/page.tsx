@@ -1,3 +1,5 @@
+import CredentialsStrip from '@/components/shared/CredentialsStrip'
+import TestimonialsSection from '@/components/shared/TestimonialsSection'
 import type { Metadata } from 'next'
 import { Award, ShieldCheck, HeartHandshake, Eye, Target, Users, Map } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
@@ -5,9 +7,9 @@ import { generatePageMetadata, breadcrumbSchema } from '@/lib/metadata'
 
 export const metadata: Metadata = generatePageMetadata({
   title: `About Us | ${SITE_CONFIG.fullName}`,
-  description: `Learn about ${SITE_CONFIG.fullName}, a leading industrial engineering equipment and automation supplier in Kenya and East Africa. Our mission, values, and quality assurance.`,
+  description: `Learn about ${SITE_CONFIG.fullName}, a leading thermal insulation and refractory materials supplier in Kenya and East Africa. Our mission, values, and quality assurance.`,
   path: '/about',
-  keywords: ['about zenco systems', 'engineering supplier Kenya', 'industrial equipment East Africa', 'machinery maintenance', 'SCADA automation'],
+  keywords: ['about zenco systems', 'refractory supplier Kenya', 'thermal insulation East Africa', 'refractory bricks supplier', 'ceramic fibre supplier'],
 })
 
 export default function AboutPage() {
@@ -31,7 +33,7 @@ export default function AboutPage() {
           <span className="section-tag">About {SITE_CONFIG.name}</span>
           <h1 className="text-3xl md:text-5xl font-bold text-primary mb-3">{SITE_CONFIG.division} {SITE_CONFIG.serviceArea}</h1>
           <p className="text-gray-500 leading-relaxed">
-            {SITE_CONFIG.name} is a premium industrial partner, distributing high-grade engineering equipment, spare parts, and automated control systems for manufacturing, processing, and municipal utility plants.
+            {SITE_CONFIG.name} is a premium industrial partner, supplying high-grade thermal insulation and refractory materials — including refractory bricks, castables, ceramic fibre, calcium silicate, and mineral wool — for kilns, furnaces, boilers, and process plants.
           </p>
         </div>
 
@@ -44,7 +46,7 @@ export default function AboutPage() {
             <div>
               <h2 className="text-xl font-bold text-primary mb-2">Our Mission</h2>
               <p className="text-sm text-gray-500 leading-relaxed">
-                To source, supply, and support premium industrial machinery and automation systems across {SITE_CONFIG.serviceArea}, maximizing client uptime and operational efficiency through rigorous OEM quality compliance and professional service delivery.
+                To source, supply, and support premium refractory and thermal insulation materials across {SITE_CONFIG.serviceArea}, maximizing furnace campaign life and thermal efficiency through rigorous quality compliance and professional technical service.
               </p>
             </div>
           </div>
@@ -56,7 +58,7 @@ export default function AboutPage() {
             <div>
               <h2 className="text-xl font-bold text-primary mb-2">Our Vision</h2>
               <p className="text-sm text-gray-500 leading-relaxed">
-                To be the primary reference point for state-of-the-art machinery, smart automation integrations, and professional field engineering support across the {SITE_CONFIG.serviceArea} region.
+                To be the primary reference point for high-temperature refractory and insulation materials, technical specification support, and professional installation guidance across the {SITE_CONFIG.serviceArea} region.
               </p>
             </div>
           </div>
@@ -66,10 +68,10 @@ export default function AboutPage() {
         <div className="max-w-3xl mx-auto text-center mb-16 space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold text-primary">Uncompromising Quality Controls</h2>
           <p className="text-sm text-gray-500 leading-relaxed">
-            At {SITE_CONFIG.name}, quality control is paramount. We form direct partnerships with certified global manufacturers and original equipment manufacturers (OEMs) to supply genuine parts with full warranties.
+            At {SITE_CONFIG.name}, quality control is paramount. We form direct partnerships with certified global refractory and insulation manufacturers to supply genuine, technically-documented materials with full traceability.
           </p>
           <p className="text-sm text-gray-500 leading-relaxed">
-            Every system, control panel, and pump package assembled at our {SITE_CONFIG.address.city} facility undergoes comprehensive load testing, electrical isolation checks, and pressure tests by our certified engineers prior to site delivery.
+            Every batch of refractory brick, castable, and insulation material handled through our {SITE_CONFIG.address.city} facility is checked against technical data sheets, thermal ratings, and dimensional tolerances by our team prior to site delivery.
           </p>
 
           <div className="flex flex-wrap justify-center gap-6 pt-4">
@@ -94,7 +96,7 @@ export default function AboutPage() {
               </div>
               <h3 className="font-bold text-primary text-lg">Safety First</h3>
               <p className="text-xs text-gray-500 leading-relaxed">
-                Adhering strictly to international machinery safety standards, electrical wiring codes, and robust pressure vessel guidelines for all mechanical and automation integrations.
+                Adhering strictly to international refractory handling standards, thermal safety data sheets, and material storage guidelines for all high-temperature installations.
               </p>
             </div>
 
@@ -104,7 +106,7 @@ export default function AboutPage() {
               </div>
               <h3 className="font-bold text-primary text-lg">Client Partnership</h3>
               <p className="text-xs text-gray-500 leading-relaxed">
-                Providing comprehensive SLA-based maintenance, priority spares supply, and 24/7 technical help desks to minimize unplanned facility downtime.
+                Providing priority material supply, shutdown-window planning, and responsive technical support to minimize unplanned kiln and furnace downtime.
               </p>
             </div>
 
@@ -114,12 +116,19 @@ export default function AboutPage() {
               </div>
               <h3 className="font-bold text-primary text-lg">Engineering Excellence</h3>
               <p className="text-xs text-gray-500 leading-relaxed">
-                Employing qualified, licensed engineering talent and utilizing high-precision tools for alignment, vibration analysis, and telemetry setups.
+                Employing knowledgeable technical staff who guide material selection, thermal conductivity requirements, and installation best practice for every project.
               </p>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Self-suppressing until credentials are activated in the admin. */}
+      <CredentialsStrip
+        heading="Our Certifications, Partnerships & Accreditations"
+        intro="Verifiable credentials matter more in refractory supply than in most trades — a specification error means a furnace failure, not an inconvenience. These are the standards, manufacturer relationships, and memberships behind the material we supply."
+      />
+      <TestimonialsSection heading="What Engineering Teams Say About Working With Us" />
     </div>
   )
 }

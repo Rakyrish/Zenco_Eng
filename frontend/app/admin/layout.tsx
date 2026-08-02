@@ -3,17 +3,15 @@
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { isAuthenticated, getAdminUser, setAdminUser, userFromToken, getAdminToken } from '@/lib/admin/auth'
-import { useToast } from '@/lib/admin/hooks'
 import AdminSidebar from '@/components/admin/layout/AdminSidebar'
 import AdminTopbar from '@/components/admin/layout/AdminTopbar'
-import ToastContainer from '@/components/admin/ui/Toast'
+import AdminAntdProvider from '@/components/admin/layout/AdminAntdProvider'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
-  const { toasts, dismiss } = useToast()
 
   const isLoginPage = pathname === '/admin/login'
 
@@ -34,8 +32,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [pathname, isLoginPage, router])
 
-  // Login page gets no shell
-  if (isLoginPage) return <>{children}</>
+  // Login page gets no shell, but still needs the antd boundary — it raises
+  // notifications on failed sign-in.
+  if (isLoginPage) return <AdminAntdProvider>{children}</AdminAntdProvider>
 
   if (!hydrated) {
     return (
@@ -49,23 +48,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a] dark:bg-[#0a0f1c] dark:text-[#f8fafc] flex transition-colors duration-300">
-      {/* Sidebar */}
-      <AdminSidebar
-        mobileOpen={mobileOpen}
-        onMobileClose={() => setMobileOpen(false)}
-      />
+    <AdminAntdProvider>
+      <div className="min-h-screen bg-[#f8fafc] text-[#0f172a] dark:bg-[#0a0f1c] dark:text-[#f8fafc] flex transition-colors duration-300">
+        {/* Sidebar */}
+        <AdminSidebar
+          mobileOpen={mobileOpen}
+          onMobileClose={() => setMobileOpen(false)}
+        />
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        <AdminTopbar onMenuClick={() => setMobileOpen(true)} />
-        <main className="flex-1 p-4 lg:p-6 overflow-auto">
-          {children}
-        </main>
+        {/* Main content */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+          <AdminTopbar onMenuClick={() => setMobileOpen(true)} />
+          <main className="flex-1 p-4 lg:p-6 overflow-auto">
+            {children}
+          </main>
+        </div>
       </div>
-
-      {/* Toast notifications */}
-      <ToastContainer toasts={toasts} onDismiss={dismiss} />
-    </div>
+    </AdminAntdProvider>
   )
 }

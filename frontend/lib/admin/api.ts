@@ -7,6 +7,7 @@ import type {
   InventoryItem, Supplier, AnalyticsOverview, TopContent, ConversionStats,
   SeoPageMeta, SiteSetting, DashboardStats, AdminUser, AuthTokens,
   AdminProductCategory, AdminBlogCategory, MonitoringOverview, InquiryStats,
+  AdminPartner, PartnerFormData, AdminTestimonial, TestimonialFormData,
 } from './types'
 
 const BASE_URL = SITE_CONFIG.apiUrl
@@ -46,14 +47,21 @@ async function adminFetch<T>(endpoint: string, options: RequestInit = {}, retry 
   return res.json() as Promise<T>
 }
 
-async function adminUpload<T>(endpoint: string, formData: FormData): Promise<T> {
+async function adminUpload<T>(endpoint: string, formData: FormData, method: 'POST' | 'PATCH' = 'POST'): Promise<T> {
   const token = getAdminToken()
   const res = await fetch(`${BASE_URL}${endpoint}`, {
-    method: 'POST',
+    method,
     headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: formData,
   })
-  if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
+  if (!res.ok) {
+    let msg = `Upload failed: ${res.status}`
+    try {
+      const b = await res.json()
+      msg = b.detail || b.message || msg
+    } catch { /* */ }
+    throw new Error(msg)
+  }
   return res.json() as Promise<T>
 }
 
@@ -85,6 +93,13 @@ export async function adminLogin(username: string, password: string): Promise<Au
 
 export async function getAdminProfile(): Promise<AdminUser> {
   return adminFetch<AdminUser>('/accounts/me/')
+}
+
+export async function changePassword(current_password: string, new_password: string): Promise<{ detail: string }> {
+  return adminFetch<{ detail: string }>('/accounts/change-password/', {
+    method: 'POST',
+    body: JSON.stringify({ current_password, new_password }),
+  })
 }
 
 // ─── Dashboard ────────────────────────────────────────────────────────────
@@ -247,6 +262,26 @@ export async function getInquiryStats(): Promise<InquiryStats> {
 }
 
 // ─── Quotes ───────────────────────────────────────────────────────────────
+function toAdminQuote(inq: AdminInquiry): AdminQuote {
+  return {
+    id: inq.id,
+    reference_number: inq.ticket_number ? `ZQ-${inq.ticket_number}` : `ZQ-${inq.id.slice(0, 8).toUpperCase()}`,
+    full_name: inq.full_name,
+    email: inq.email,
+    phone: inq.phone,
+    company: inq.company,
+    country: inq.country,
+    items: [{ product_name: inq.product_interest || inq.product_name || 'General quote', quantity: inq.quantity || '', unit: '' }],
+    status: inq.status === 'new' ? 'pending' : inq.status === 'in_progress' ? 'reviewing' : inq.status === 'quotation_sent' || inq.status === 'replied' ? 'quoted' : 'rejected',
+    priority: inq.priority || 'normal',
+    quoted_amount: inq.quoted_amount,
+    currency: inq.quoted_currency || 'KES',
+    admin_notes: inq.admin_notes,
+    created_at: inq.created_at,
+    updated_at: inq.updated_at,
+  }
+}
+
 export async function getAdminQuotes(p?: { search?: string; status?: string; page?: number }): Promise<AdminPaginatedResponse<AdminQuote>> {
   const q = new URLSearchParams()
   if (p?.search) q.set('search', p.search)
@@ -254,46 +289,34 @@ export async function getAdminQuotes(p?: { search?: string; status?: string; pag
   if (p?.page)   q.set('page', String(p.page))
   q.set('inquiry_type', 'quote')
   const data = await adminFetch<AdminPaginatedResponse<AdminInquiry>>(`/inquiries/admin/?${q}`)
-  return {
-    ...data,
-    results: data.results.map(inq => ({
-      id: inq.id,
-      reference_number: `ZQ-${inq.id.slice(0, 8).toUpperCase()}`,
-      full_name: inq.full_name,
-      email: inq.email,
-      phone: inq.phone,
-      company: inq.company,
-      country: inq.country,
-      items: [{ product_name: inq.product_interest || inq.product_name || 'General quote', quantity: inq.quantity || '', unit: '' }],
-      status: inq.status === 'new' ? 'pending' : inq.status === 'in_progress' ? 'reviewing' : inq.status === 'quotation_sent' || inq.status === 'replied' ? 'quoted' : 'rejected',
-      priority: 'normal',
-      currency: 'KES',
-      admin_notes: inq.admin_notes,
-      created_at: inq.created_at,
-      updated_at: inq.updated_at,
-    })),
-  }
+  return { ...data, results: data.results.map(toAdminQuote) }
 }
 
 export async function updateQuoteStatus(id: string, status: string, admin_notes?: string): Promise<AdminQuote> {
   const inquiryStatus = status === 'pending' ? 'new' : status === 'reviewing' ? 'in_progress' : status === 'quoted' || status === 'accepted' ? 'quotation_sent' : 'closed'
   const inq = await adminFetch<AdminInquiry>(`/inquiries/admin/${id}/`, { method: 'PATCH', body: JSON.stringify({ status: inquiryStatus, ...(admin_notes ? { admin_notes } : {}) }) })
-  return {
-    id: inq.id,
-    reference_number: `ZQ-${inq.id.slice(0, 8).toUpperCase()}`,
-    full_name: inq.full_name,
-    email: inq.email,
-    phone: inq.phone,
-    company: inq.company,
-    country: inq.country,
-    items: [{ product_name: inq.product_interest || inq.product_name || 'General quote', quantity: inq.quantity || '', unit: '' }],
-    status: status as AdminQuote['status'],
-    priority: 'normal',
-    currency: 'KES',
-    admin_notes: inq.admin_notes,
-    created_at: inq.created_at,
-    updated_at: inq.updated_at,
-  }
+  return toAdminQuote(inq)
+}
+
+export async function updateQuotePriority(id: string, priority: string): Promise<AdminQuote> {
+  const inq = await adminFetch<AdminInquiry>(`/inquiries/admin/${id}/`, { method: 'PATCH', body: JSON.stringify({ priority }) })
+  return toAdminQuote(inq)
+}
+
+export async function sendOfficialQuote(id: string, data: { amount: number; currency: string; message: string }): Promise<AdminQuote> {
+  // Send the email first (this also stamps status='replied' and appends an
+  // audit-trail entry to admin_notes), then mark the quote as sent with the
+  // amount — an email send failure aborts before the quote is ever marked sent.
+  await replyToInquiry(id, data.message)
+  const inq = await adminFetch<AdminInquiry>(`/inquiries/admin/${id}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      status: 'quotation_sent',
+      quoted_amount: data.amount,
+      quoted_currency: data.currency,
+    }),
+  })
+  return toAdminQuote(inq)
 }
 
 // ─── Chatbot ──────────────────────────────────────────────────────────────
@@ -408,4 +431,46 @@ export async function getWhatsAppAnalytics(): Promise<{ total_clicks: number; cl
 
 export async function syncGoogleSheets(data: { resource: string; sheet_name?: string; spreadsheet_id?: string; direction?: 'push' | 'pull' }) {
   return adminFetch<Record<string, unknown>>('/integrations/google-sheets/sync/', { method: 'POST', body: JSON.stringify(data) })
+}
+
+// ─── EEAT: Credentials & Testimonials ─────────────────────────────────────
+// These hit the /admin/ sub-routes, which return inactive records too — the
+// public endpoints filter them out, so they cannot back an editing UI.
+
+export async function getAdminPartners(): Promise<AdminPartner[]> {
+  return adminFetch<AdminPartner[]>('/partners/admin/')
+}
+
+export async function createPartner(data: PartnerFormData): Promise<AdminPartner> {
+  return adminFetch<AdminPartner>('/partners/admin/', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export async function updatePartner(id: string, data: Partial<PartnerFormData>): Promise<AdminPartner> {
+  return adminFetch<AdminPartner>(`/partners/admin/${id}/`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+export async function deletePartner(id: string): Promise<void> {
+  return adminFetch<void>(`/partners/admin/${id}/`, { method: 'DELETE' })
+}
+
+export async function uploadPartnerLogo(id: string, file: File): Promise<AdminPartner> {
+  const formData = new FormData()
+  formData.append('logo', file)
+  return adminUpload<AdminPartner>(`/partners/admin/${id}/`, formData, 'PATCH')
+}
+
+export async function getAdminTestimonials(): Promise<AdminTestimonial[]> {
+  return adminFetch<AdminTestimonial[]>('/testimonials/admin/')
+}
+
+export async function createTestimonial(data: TestimonialFormData): Promise<AdminTestimonial> {
+  return adminFetch<AdminTestimonial>('/testimonials/admin/', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export async function updateTestimonial(id: string, data: Partial<TestimonialFormData>): Promise<AdminTestimonial> {
+  return adminFetch<AdminTestimonial>(`/testimonials/admin/${id}/`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+export async function deleteTestimonial(id: string): Promise<void> {
+  return adminFetch<void>(`/testimonials/admin/${id}/`, { method: 'DELETE' })
 }

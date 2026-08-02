@@ -104,6 +104,7 @@ export interface ProductFormData {
   slug: string
   short_description: string
   description: string
+  overview: string
   category: string | null
   packaging: string
   price_per_unit?: number | null
@@ -212,6 +213,9 @@ export interface AdminInquiry {
   message: string
   status: InquiryStatus
   admin_notes?: string
+  priority?: QuotePriority
+  quoted_amount?: number | null
+  quoted_currency?: string
   replied_at?: string | null
   notification_sent?: boolean
   autoreply_sent?: boolean
@@ -530,4 +534,57 @@ export interface InquiryStats {
   inquiry_sources: { source: string; count: number }[]
   email_delivery_success_rate: number
   autoreply_success_rate: number
+}
+
+// ─── EEAT: Credentials & Testimonials ─────────────────────────────────────
+
+export type PartnerType = 'supplier' | 'distributor' | 'certification' | 'association' | 'client'
+
+export interface AdminPartner {
+  id: string
+  name: string
+  logo: string | null
+  url: string
+  partner_type: PartnerType
+  partner_type_display: string
+  description: string
+  sort_order: number
+  is_active: boolean
+  created_at: string
+}
+
+export type PartnerFormData = {
+  name: string
+  url?: string
+  partner_type: PartnerType
+  description?: string
+  sort_order?: number
+  is_active?: boolean
+}
+
+export interface AdminTestimonial {
+  id: string
+  author_name: string
+  author_role: string
+  company: string
+  company_logo: string | null
+  text: string
+  rating: number
+  industry: string
+  is_featured: boolean
+  is_active: boolean
+  sort_order: number
+  created_at: string
+}
+
+export type TestimonialFormData = {
+  author_name: string
+  author_role?: string
+  company?: string
+  text: string
+  rating?: number
+  industry?: string
+  is_featured?: boolean
+  is_active?: boolean
+  sort_order?: number
 }

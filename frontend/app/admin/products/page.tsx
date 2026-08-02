@@ -24,7 +24,7 @@ export default function AdminProductsPage() {
   const PAGE_SIZE = 10
 
   const dSearch = useDebounce(search)
-  const { toasts: _, success, error: toastError } = useToast()
+  const { success, error: toastError } = useToast()
   const { confirmState, confirm, closeConfirm, handleConfirm } = useConfirm()
 
   useEffect(() => {

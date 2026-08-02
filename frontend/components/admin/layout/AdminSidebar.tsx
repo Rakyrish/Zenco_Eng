@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Package, FileText, MessageSquare, ShoppingCart,
   Bot, BarChart3, Warehouse, Search, Settings, Users, ChevronLeft,
-  ChevronRight, X, Zap, Activity,
+  ChevronRight, X, Zap, Activity, Award,
 } from 'lucide-react'
 
 interface NavGroup {
@@ -34,6 +34,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Products', href: '/admin/products', icon: <Package size={18} /> },
       { label: 'Blog Posts', href: '/admin/blog', icon: <FileText size={18} /> },
+      { label: 'Credentials', href: '/admin/credentials', icon: <Award size={18} /> },
     ],
   },
   {

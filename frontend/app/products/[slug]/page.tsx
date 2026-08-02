@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ProductDetailExperience from '@/components/products/ProductDetailExperience'
-import { getProductBySlug, getProducts, getAllProducts } from '@/lib/api'
+import { getProductBySlug, getProducts, getAllProducts, getCategories, getProductSlugs } from '@/lib/api'
 import { breadcrumbSchema, faqSchema, generatePageMetadata, productSchema } from '@/lib/metadata'
+import { resolveSuggestions } from '@/lib/seo-utils'
+import { INDUSTRY_PAGES, SERVICE_PAGES } from '@/lib/navigation-content'
 import { SITE_CONFIG } from '@/lib/constants'
 
 type ProductPageProps = {
@@ -74,12 +76,32 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     throw error
   }
 
+  // Resolve the generator's internal-link suggestions against routes that
+  // actually exist. Done here rather than in the client component so the
+  // validated list is in the server-rendered HTML — an unvalidated suggestion
+  // would otherwise ship a dead link to the crawler.
+  const [categorySlugs, productSlugs] = await Promise.all([
+    getCategories().then(items => items.map(item => item.slug)).catch(() => []),
+    getProductSlugs().catch(() => []),
+  ])
+  const resourceLinks = resolveSuggestions(
+    product.schema_data?.internal_linking_suggestions,
+    {
+      products: new Set(productSlugs),
+      categories: new Set(categorySlugs),
+      industries: new Set(INDUSTRY_PAGES.map(entry => entry.slug)),
+      services: new Set(SERVICE_PAGES.map(entry => entry.slug)),
+    },
+    `/products/${product.slug}`,
+  )
+
   const faqs = faqsFromSchema(product.schema_data?.faq_section)
+  const displayName = product.display_name || product.name
   const breadcrumbs = [
     { name: 'Home', href: '/' },
     { name: 'Products', href: '/products' },
     { name: product.category.name, href: `/products/category/${product.category.slug}` },
-    { name: product.name, href: `/products/${product.slug}` },
+    { name: displayName, href: `/products/${product.slug}` },
   ]
 
   return (
@@ -88,21 +110,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(productSchema({
-            name: product.name,
+            name: displayName,
             description: product.short_description,
             image: product.image || undefined,
             slug: product.slug,
             availability: product.availability,
             category_name: product.category.name,
             specifications: product.specifications || undefined,
-            price_per_unit: product.price_per_unit,
-            price_currency: product.price_currency,
           })),
         }}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema(breadcrumbs)) }} />
       {!!faqs.length && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqs)) }} />}
-      <ProductDetailExperience product={product} />
+      <ProductDetailExperience product={product} resourceLinks={resourceLinks} />
     </>
   )
 }

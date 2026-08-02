@@ -2,7 +2,21 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { CheckCircle2, Download, Factory, Mail, MessageCircle, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react'
+import {
+  Award,
+  BadgeCheck,
+  CheckCircle2,
+  Download,
+  Factory,
+  Layers,
+  Mail,
+  MessageCircle,
+  Package,
+  Phone,
+  Send,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ProductDetail } from '@/types'
 import { AVAILABILITY_LABELS, SITE_CONFIG } from '@/lib/constants'
@@ -10,10 +24,14 @@ import ProductCard from './ProductCard'
 import ProductGallery from './ProductGallery'
 import { isOutOfStock, whatsappHref } from './product-helpers'
 import { getProducts } from '@/lib/api'
-import { mapSuggestionToRoute } from '@/lib/seo-utils'
+import type { LinkSuggestion } from '@/lib/seo-utils'
 
 function listFromSchema(value: unknown): string[] {
   return Array.isArray(value) ? value.map(String).filter(Boolean) : []
+}
+
+function stringFromSchema(value: unknown): string {
+  return String(value || '').trim()
 }
 
 function recordFromSchema(value: unknown): Record<string, string> {
@@ -62,7 +80,15 @@ function faqsFromSchema(value: unknown) {
     .filter((item): item is { question: string; answer: string } => Boolean(item?.question && item.answer))
 }
 
-export default function ProductDetailExperience({ product }: { product: ProductDetail }) {
+export default function ProductDetailExperience({
+  product,
+  // Already validated against live routes by the server component — render as
+  // given. Never re-derive links from schema_data here.
+  resourceLinks = [],
+}: {
+  product: ProductDetail
+  resourceLinks?: LinkSuggestion[]
+}) {
   const [recentProducts, setRecentProducts] = useState<ProductDetail['related_products']>([])
   const [featuredProducts, setFeaturedProducts] = useState<ProductDetail['related_products']>([])
   const schema = product.schema_data || {}
@@ -71,11 +97,20 @@ export default function ProductDetailExperience({ product }: { product: ProductD
   const forceWhiteStatus = unavailable || product.availability === 'in_stock'
   const benefits = listFromSchema(schema.benefits)
   const features = listFromSchema(schema.features)
+  const properties = listFromSchema(schema.properties)
   const industries = listFromSchema(schema.industries_served)
   const safety = listFromSchema(schema.safety_considerations)
-  const links = listFromSchema(schema.internal_linking_suggestions)
+  const links = resourceLinks
   const faqs = faqsFromSchema(schema.faq_section)
-  const storageConditions = String(schema.storage_conditions || schema.storage_handling || '').trim()
+  const productTypes = listFromSchema(schema.product_types)
+  const packagingOptions = listFromSchema(schema.packaging_options)
+  const productInformationSummary = stringFromSchema(schema.product_information_summary)
+  const whatItIs = stringFromSchema(schema.what_it_is)
+  const whyItMatters = stringFromSchema(schema.why_it_matters)
+  const mainApplication = stringFromSchema(schema.main_application)
+  const whyBuyFromZenco = stringFromSchema(schema.why_buy_from_zenco)
+  const qualityAssurance = stringFromSchema(schema.quality_assurance)
+  const safeHandlingStorage = stringFromSchema(schema.safe_handling_storage) || stringFromSchema(schema.storage_conditions) || stringFromSchema(schema.storage_handling)
   const explicitTds = firstRecordFromSchema(schema.technical_data_sheet, schema.tds, schema.technical_specifications)
   const fallbackTds: Record<string, string> = Object.fromEntries(
     [
@@ -101,10 +136,12 @@ export default function ProductDetailExperience({ product }: { product: ProductD
   // (e.g. "Density" appearing twice), which reads as redundant, low-quality content to both
   // users and Google. `specifications` wins on key collisions since it's the human-verified source.
   const combinedSpecs: Record<string, string> = { ...technicalDataSheet, ...(product.specifications || {}) }
+  const comparisonParagraph = String(schema.comparison_paragraph || '').trim()
   const displayDescription = compactText(product.description || product.short_description)
-  const availabilityRegions = product.regions_available?.length ? product.regions_available : ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret']
+  const displayName = product.display_name || product.name
   const whatsappProduct = {
     name: product.name,
+    display_name: product.display_name,
     slug: product.slug,
     category_name: product.category?.name || product.category_name,
   }
@@ -138,7 +175,7 @@ export default function ProductDetailExperience({ product }: { product: ProductD
               <li aria-hidden="true">/</li>
               <li><Link href={`/products/category/${product.category.slug}`} className="hover:text-accent">{product.category.name}</Link></li>
               <li aria-hidden="true">/</li>
-              <li aria-current="page" className="text-primary">{product.name}</li>
+              <li aria-current="page" className="text-primary">{displayName}</li>
             </ol>
           </nav>
 
@@ -158,7 +195,7 @@ export default function ProductDetailExperience({ product }: { product: ProductD
                 </span>
               </div>
 
-              <h1 className="max-w-3xl text-3xl font-black leading-tight text-primary md:text-5xl">{product.name}</h1>
+              <h1 className="max-w-3xl text-3xl font-black leading-tight text-primary md:text-5xl">{displayName}</h1>
               <p className="mt-4 max-w-3xl text-lg font-semibold leading-relaxed text-zinc-600">{product.short_description}</p>
               {product.price_per_unit != null && (
                 <p className="mt-3 text-2xl font-black text-primary">
@@ -173,7 +210,7 @@ export default function ProductDetailExperience({ product }: { product: ProductD
                   <MessageCircle size={18} />
                   WhatsApp
                 </a>
-                <Link href={`/contact?type=quote&product=${encodeURIComponent(product.name)}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-extrabold text-white hover:bg-orange-600">
+                <Link href={`/contact?type=quote&product=${encodeURIComponent(displayName)}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-extrabold text-white hover:bg-orange-600">
                   <Send size={18} />
                   Request Quote
                 </Link>
@@ -206,9 +243,63 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           ))}
         </section>
 
+        {!!productInformationSummary && (
+          <section className="rounded-lg border border-accent/20 bg-accent/5 p-6">
+            <h2 className="text-xs font-extrabold uppercase tracking-widest text-accent">Product Information Summary</h2>
+            <p className="mt-3 text-sm font-semibold leading-relaxed text-primary">{productInformationSummary}</p>
+          </section>
+        )}
+
+        <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-black text-primary">Description</h2>
+          <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-600">{product.description}</p>
+        </section>
+
+        {!!mainApplication && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black text-primary">Main Application</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">{mainApplication}</p>
+          </section>
+        )}
+
+        {(whatItIs || whyItMatters) && (
+          <section className="grid gap-6 md:grid-cols-2">
+            {whatItIs && (
+              <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-black text-primary">What It Is</h2>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-600">{whatItIs}</p>
+              </div>
+            )}
+            {whyItMatters && (
+              <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-black text-primary">Why It Matters</h2>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-600">{whyItMatters}</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {!!productTypes.length && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xl font-black text-primary"><Layers size={20} className="text-accent" /> Types of {displayName}</h2>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {productTypes.map(type => (
+                <span key={type} className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-primary">{type}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!!whyBuyFromZenco && (
+          <section className="rounded-lg border border-primary/20 bg-primary/5 p-6">
+            <h2 className="flex items-center gap-2 text-xl font-black text-primary"><Award size={20} className="text-accent" /> Why Buy From {SITE_CONFIG.name}</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-700">{whyBuyFromZenco}</p>
+          </section>
+        )}
+
         <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-primary">Technical Specifications</h2>
+            <h2 className="text-xl font-black text-primary">Technical Data Sheet</h2>
             <div className="mt-5 divide-y divide-zinc-100">
               {Object.keys(combinedSpecs).length ? Object.entries(combinedSpecs).map(([key, value]) => (
                 <div key={key} className="grid grid-cols-[0.9fr_1.1fr] gap-4 py-3 text-sm">
@@ -232,19 +323,63 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-black text-primary">Available Across Nairobi, Kenya & East Africa</h2>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-            {product.name} is supplied from our Nairobi facility to buyers across Kenya and neighbouring East African markets, with regional delivery and installation support coordinated by our technical team.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {availabilityRegions.map(region => (
-              <span key={region} className="rounded-full border border-accent/20 bg-accent/5 px-3 py-1.5 text-xs font-bold text-primary">
-                {region}
-              </span>
-            ))}
-          </div>
-        </section>
+        {comparisonParagraph && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black text-primary">Which Option Is Right for You?</h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">{comparisonParagraph}</p>
+          </section>
+        )}
+
+        {!!properties.length && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black text-primary">Properties of {displayName}</h2>
+            <ul className="mt-5 grid gap-3 md:grid-cols-2">
+              {properties.map(item => (
+                <li key={item} className="flex gap-3 text-sm leading-relaxed text-zinc-600">
+                  <CheckCircle2 className="mt-0.5 shrink-0 text-accent" size={17} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {!!packagingOptions.length && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xl font-black text-primary"><Package size={20} className="text-accent" /> Available Packaging Options</h2>
+            <ul className="mt-5 grid gap-3 md:grid-cols-2">
+              {packagingOptions.map(item => (
+                <li key={item} className="flex gap-3 text-sm leading-relaxed text-zinc-600">
+                  <Package className="mt-0.5 shrink-0 text-accent" size={16} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {!!safeHandlingStorage && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black text-primary">Safe Handling & Storage</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">{safeHandlingStorage}</p>
+          </section>
+        )}
+
+        {!!safety.length && (
+          <section className="rounded-lg border border-amber-200 bg-amber-50 p-6">
+            <h2 className="text-lg font-black text-amber-900">Safety Considerations</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-amber-800">
+              {safety.map(item => <li key={item}>- {item}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {!!qualityAssurance && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xl font-black text-primary"><BadgeCheck size={20} className="text-accent" /> Quality Assurance</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">{qualityAssurance}</p>
+          </section>
+        )}
 
         {(benefits.length || features.length || industries.length) && (
           <section className="grid gap-6 md:grid-cols-3">
@@ -264,41 +399,11 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           </section>
         )}
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-black text-primary">Product Overview</h2>
-          <p className="mt-4 text-sm leading-7 text-zinc-600">
-            {product.name} is supplied by {SITE_CONFIG.name} for industrial buyers, distributors, laboratories, manufacturers, and procurement teams across {SITE_CONFIG.serviceArea}. {SITE_CONFIG.name} supports quotation requests, packaging confirmation, product availability checks, and regional supply coordination for this product category.
-          </p>
-          {!!links.length && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {links.slice(0, 8).map(link => {
-                const routed = mapSuggestionToRoute(link)
-                return (
-                  <Link
-                    key={link}
-                    href={routed.href}
-                    className="rounded border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:border-accent/40 hover:text-accent transition-all duration-200"
-                  >
-                    {routed.text}
-                  </Link>
-                )
-              })}
-            </div>
-          )}
-        </section>
-
-        {!!storageConditions && (
-          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-primary">Storage & Handling</h2>
-            <p className="mt-4 text-sm leading-7 text-zinc-600">{storageConditions}</p>
-          </section>
-        )}
-
         {!!faqs.length && (
           <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-primary">Product FAQ</h2>
+            <h2 className="text-xl font-black text-primary">FAQs</h2>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {faqs.slice(0, 6).map(faq => (
+              {faqs.map(faq => (
                 <details key={faq.question} className="rounded-md border border-zinc-200 p-4">
                   <summary className="cursor-pointer text-sm font-bold text-primary">{faq.question}</summary>
                   <p className="mt-3 text-sm leading-relaxed text-zinc-600">{faq.answer}</p>
@@ -308,12 +413,20 @@ export default function ProductDetailExperience({ product }: { product: ProductD
           </section>
         )}
 
-        {!!safety.length && (
-          <section className="rounded-lg border border-amber-200 bg-amber-50 p-6">
-            <h2 className="text-lg font-black text-amber-900">Safety Considerations</h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-amber-800">
-              {safety.map(item => <li key={item}>- {item}</li>)}
-            </ul>
+        {!!links.length && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-black text-primary">Explore Related Resources</h2>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {links.slice(0, 8).map(link => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="rounded border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:border-accent/40 hover:text-accent transition-all duration-200"
+                >
+                  {link.text}
+                </Link>
+              ))}
+            </div>
           </section>
         )}
 
@@ -329,6 +442,13 @@ export default function ProductDetailExperience({ product }: { product: ProductD
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
               {product.related_products.map(item => <ProductCard key={item.id} product={item} />)}
             </div>
+          </section>
+        )}
+
+        {!!product.overview && (
+          <section className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black text-primary">Overview</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-600">{product.overview}</p>
           </section>
         )}
 

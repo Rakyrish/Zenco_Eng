@@ -94,6 +94,31 @@ export async function getProducts(params?: {
   )
 }
 
+/**
+ * Every product slug, for validating internal link targets at build time.
+ *
+ * Deliberately distinct from getAllProducts(), which is no-store because
+ * generateStaticParams needs a fresh slug list. This one goes through the
+ * force-cache path so the whole static export shares a single fetch per page
+ * of results instead of re-crawling the catalogue once per product page.
+ */
+export async function getProductSlugs(): Promise<string[]> {
+  const slugs: string[] = []
+  let page = 1
+  let hasMore = true
+  while (hasMore) {
+    try {
+      const data = await getProducts({ page, cache: 'force-cache', revalidate: 3600 })
+      slugs.push(...data.results.map(product => product.slug))
+      hasMore = Boolean(data.next)
+      page++
+    } catch {
+      hasMore = false
+    }
+  }
+  return slugs
+}
+
 export async function getFeaturedProducts(): Promise<ProductListItem[]> {
   return fetchAPI<ProductListItem[]>('/products/featured/', {}, 'force-cache', 1800)
 }
@@ -165,6 +190,15 @@ export async function getPartners(): Promise<Partner[]> {
 
 export async function submitInquiry(data: InquiryFormData): Promise<{ message: string }> {
   return fetchAPI<{ message: string }>('/inquiries/', { method: 'POST', body: JSON.stringify(data) }, 'no-store')
+}
+
+// ─── Newsletter ───────────────────────────────────────────────────────────
+
+export async function subscribeToNewsletter(email: string, source_page?: string): Promise<{ email: string }> {
+  return fetchAPI<{ email: string }>('/newsletter/subscribe/', {
+    method: 'POST',
+    body: JSON.stringify({ email, source_page }),
+  }, 'no-store')
 }
 
 export async function trackWhatsAppClick(data: {

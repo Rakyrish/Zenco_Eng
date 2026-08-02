@@ -20,6 +20,7 @@ const schema = z.object({
   product_interest: z.string().optional(),
   quantity: z.string().optional(),
   message: z.string().min(10, 'Message must be at least 10 characters'),
+  website_hp: z.string().max(0, 'Invalid submission').optional(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -154,6 +155,18 @@ function ContactContent() {
               Lead & Quote Request Form
             </h2>
 
+            {/* Honeypot field — hidden from real users, bots tend to fill every input */}
+            <div className="absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label htmlFor="website_hp">Leave this field blank</label>
+              <input
+                id="website_hp"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                {...register('website_hp')}
+              />
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Name */}
               <div>
@@ -233,7 +246,7 @@ function ContactContent() {
                   <input
                     type="text"
                     {...register('product_interest')}
-                    placeholder="e.g. Centrifugal Pump 5.5kW"
+                    placeholder="e.g. Ceramic Fibre Blanket 1260C"
                     className="form-input"
                   />
                 </div>
@@ -294,35 +307,6 @@ export default function ContactPageContent() {
         <div className="animate-spin text-accent text-3xl">⚙</div>
       </div>
     }>
-      <div className="mb-12 text-center">
-        <span className="section-tag">Get in Touch</span>
-        <h1 className="text-3xl md:text-5xl font-bold text-primary mb-3">Contact Engineering Division</h1>
-        <p className="text-gray-500 max-w-2xl mx-auto">
-          Ready to order or need support? Fill out the form below or use our contact details to talk to our sales agents.
-        </p>
-        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a
-            href={whatsappHref(initialProduct ? {
-              name: initialProduct,
-              slug: '',
-              category_name: 'Product inquiry',
-            } : undefined, 'contact page inquiry')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-md bg-green-600 px-5 text-sm font-black text-white hover:bg-green-700 sm:w-auto"
-          >
-            <MessageCircle size={18} />
-            WhatsApp Sales Directly
-          </a>
-          {SITE_CONFIG.phone && (
-            <a href={`tel:${SITE_CONFIG.phone}`} className="inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-md border border-primary/20 bg-white px-5 text-sm font-black text-primary hover:bg-primary hover:text-white sm:w-auto">
-              <Phone size={18} />
-              Call Sales
-            </a>
-          )}
-        </div>
-      </div>
-
       <ContactContent />
     </Suspense>
   )

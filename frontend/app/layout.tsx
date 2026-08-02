@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Alice } from 'next/font/google'
 import { SITE_CONFIG } from '@/lib/constants'
-import { organizationSchema, localBusinessSchema, websiteSchema } from '@/lib/metadata'
+import { organizationSchema, localBusinessSchema, websiteSchema, composeTitle, composeDescription } from '@/lib/metadata'
 import ThemeProvider from '@/components/shared/ThemeProvider'
 import PublicChrome from '@/components/layout/PublicChrome'
 import GoogleAnalytics from '@/components/shared/GoogleAnalytics'
@@ -31,10 +31,13 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: `${SITE_CONFIG.fullName} | ${SITE_CONFIG.tagline}`,
-    template: `%s | ${SITE_CONFIG.fullName}`,
+    default: composeTitle(SITE_CONFIG.name),
+    // Short suffix: the previous `${fullName}` template added 43 characters to
+    // every page that does not call generatePageMetadata, pushing them past the
+    // SERP truncation point.
+    template: `%s | ${SITE_CONFIG.name}`,
   },
-  description: SITE_CONFIG.description,
+  description: composeDescription(SITE_CONFIG.description),
   keywords: SITE_CONFIG.defaultKeywords.join(', '),
   authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
   creator: SITE_CONFIG.name,

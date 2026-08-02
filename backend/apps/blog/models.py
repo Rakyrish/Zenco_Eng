@@ -1,6 +1,7 @@
 """
 Blog / Insights models for Zenco Systems Ltd – Engineering Division
 """
+from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 from django.contrib.auth import get_user_model
@@ -115,7 +116,11 @@ class BlogPost(models.Model):
         if not self.seo_description:
             self.seo_description = (self.excerpt or self.content or "")[:160]
         if not self.canonical_url:
-            self.canonical_url = f"http://zencoengineering.com/blog/{self.slug}"
+            # Derive from SITE_URL rather than a hardcoded http:// domain — an
+            # http canonical on an https site is a self-inflicted canonicalisation
+            # problem, and the domain should not be baked into the model.
+            base = (getattr(settings, 'SITE_URL', '') or 'https://zencoengineering.com').rstrip('/')
+            self.canonical_url = f"{base}/blog/{self.slug}"
 
         # Keep is_published synced with status
         if self.status == 'published':

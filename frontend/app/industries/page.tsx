@@ -7,21 +7,22 @@ import { generatePageMetadata, breadcrumbSchema } from '@/lib/metadata'
 import DynamicIcon from '@/components/shared/DynamicIcon'
 
 export const metadata: Metadata = generatePageMetadata({
-  title: `Target Industrial Sectors & Engineering Solutions`,
-  description: `Find industrial machinery, motor control systems, backup generators, and automation solutions tailored for heavy manufacturing, water utilities, food processing, agriculture, and construction in ${SITE_CONFIG.serviceArea}.`,
+  title: `Industries We Serve — Refractory & Insulation Solutions`,
+  description: `Find refractory bricks, castables, ceramic fibre, and thermal insulation solutions tailored for cement, steel, power generation, glass, petrochemical, ceramics, and other high-temperature industries in ${SITE_CONFIG.serviceArea}.`,
   path: '/industries',
   keywords: [
-    'industrial engineering solutions by industry',
-    'manufacturing machinery Kenya',
-    'water utility pump systems',
-    'food-grade sanitary pumps',
-    'agricultural solar pumps',
+    'refractory solutions by industry',
+    'cement kiln refractory Kenya',
+    'steel plant refractory lining',
+    'power plant insulation Kenya',
+    'glass furnace refractory',
   ],
 })
 
 export default async function IndustriesPage() {
   const industries = INDUSTRY_PAGES.map(ind => {
     const iconMap: Record<string, string> = {
+      'cement-industry': 'Building2',
       'steel-industry': 'Factory',
       'power-plants': 'Zap',
       'textile-industry': 'Layers',
@@ -55,7 +56,7 @@ export default async function IndustriesPage() {
           <span className="section-tag">Target Sectors</span>
           <h1 className="text-3xl md:text-5xl font-bold text-primary mb-3">Industries We Serve</h1>
           <p className="text-gray-500 leading-relaxed">
-            {SITE_CONFIG.name} supplies robust machinery, motor controls, and engineering solutions customized to meet the strict quality and uptime benchmarks of diverse regional sectors.
+            {SITE_CONFIG.name} supplies refractory bricks, castables, and thermal insulation materials engineered to meet the strict thermal efficiency and campaign-life benchmarks of diverse high-temperature industries.
           </p>
         </div>
 

@@ -97,7 +97,12 @@ const nextConfig: NextConfig = {
           // 'preload' is deliberately omitted: submitting to the browser
           // preload list is effectively irreversible, so it should be a
           // conscious decision once HSTS has run cleanly for a while.
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          // `preload` is the token hstspreload.org requires before a domain can
+          // be submitted to the browser preload list. It has no effect until the
+          // domain is actually submitted there — a deliberate manual step, since
+          // removal from the list takes months. www is the only subdomain and it
+          // is HTTPS-only, so includeSubDomains is safe to keep.
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           {

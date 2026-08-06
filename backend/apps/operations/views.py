@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import logging
 import mimetypes
 import re
 import time
@@ -25,6 +26,7 @@ from apps.inquiries.models import Inquiry
 from apps.products.models import Category, Product
 from apps.products.serializers import InventorySerializer
 from apps.services.models import Service
+from .ai_content import call_product_content_ai
 from .models import (
     ChatConversation, ChatMessage, WhatsAppClick, SeoPageMeta,
     SiteSetting, PerformanceSnapshot, GoogleSheetSyncState, KnowledgeCache,
@@ -34,6 +36,8 @@ from .serializers import (
     SiteSettingSerializer, PerformanceSnapshotSerializer,
     GoogleSheetSyncStateSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _empty_page(results):
@@ -546,7 +550,7 @@ def resolve_chatbot_conversation(request, pk):
 
 def _openai_client():
     from openai import OpenAI
-    return OpenAI(api_key=settings.OPENAI_API_KEY)
+    return OpenAI(api_key=settings.OPENAI_API_KEY, max_retries=4)
 
 
 def _read_remote_image(image_url):
@@ -623,277 +627,40 @@ def ai_product_content(request):
     image_url = request.data.get('image_url')
     uploaded_image = request.FILES.get('image')
     prompt = request.data.get('prompt', 'Generate industrial engineering and insulation product SEO content.')
-    content = [{'type': 'input_text', 'text': f"""
-You are a senior SEO content generation engine for an industrial engineering, thermal insulation, refractory, and thermal management supplier operating across East Africa.
 
-Your task is to generate COMPLETE SEO-OPTIMIZED PRODUCT DATA for industrial engineering and thermal solutions including thermal insulation, insulation boards/blankets/rolls/sheets, refractory bricks, castables, mortars, high temperature textiles, gaskets, packings, and refractory accessories.
+    uploaded_bytes = None
+    uploaded_mime = None
+    if uploaded_image:
+        uploaded_bytes = uploaded_image.read()
+        uploaded_mime = uploaded_image.content_type or 'image/jpeg'
 
-## CRITICAL EQUIPMENT & MATERIAL ACCURACY REQUIREMENTS
-- Identify the engineering material or equipment accurately from the provided image or context.
-- If the item can be identified, generate REAL, ACCURATE technical engineering specifications - NOT placeholder text.
-- Temperature Rating, Thermal Conductivity, Density, Compressive Strength, Material Composition, and Standards Compliance (ASTM, ISO, BS, DIN) are key specification fields.
-- Use your knowledge of thermal insulation and refractory materials to provide accurate specs, standards, and brands.
-- DO NOT use "Contact supplier for specification" for product type, brand, or specifications when identifiable.
-- All technical data must be factually correct based on the actual material properties.
-- Examples of CORRECT data: 1260°C rated ceramic fiber blanket, 96kg/m³ density rockwool, 0.045 W/m·K thermal conductivity at 100°C, ASTM C612 compliant board.
-- If you cannot confidently identify the product from the image, state that explicitly rather than guessing.
+    from openai import APIConnectionError, APIStatusError, APITimeoutError, RateLimitError
 
-OUTPUT MUST BE VALID JSON ONLY with exactly these fields:
-
-{{
-  "product_title": "",
-  "short_product_description": "",
-  "product_description": "",
-  "meta_description": "",
-  "seo_slug": "",
-  "image_title": "",
-  "image_alt_text": "",
-  "focus_keyword": "",
-  "product_tags": [],
-  "common_names_synonyms": [],
-  "features": [],
-  "benefits": [],
-  "technical_data_sheet": {{
-    "Temperature Rating": "",
-    "Thermal Conductivity": "",
-    "Density": "",
-    "Compressive Strength": "",
-    "Dimensions & Thickness": "",
-    "Material Composition": ""
-  }},
-  "seo_keywords": [],
-  "internal_linking_suggestions": [],
-  "faq_section": [
-    {{"question": "", "answer": ""}}
-  ],
-  "product_attributes": {{
-    "material_composition": "",
-    "temperature_rating": "",
-    "density": "",
-    "thermal_conductivity": "",
-    "compressive_strength": "",
-    "dimensions_thickness": "",
-    "standards_compliance": "",
-    "installation_guidelines": "",
-    "packaging": "",
-    "applications": [],
-    "industry_use": []
-  }}
-}}
-
-## SEO TITLE RULES
-- Use the exact product name and supplier region.
-- Do NOT include the words "Industrial Grade" in product_title, product_name, name, seo_title, image_title, image_alt_text, or slug.
-- Put material grade/class only in product_attributes or the visible specification table, never inside the product name.
-- Always append: "in Kenya, Uganda, Tanzania and Rwanda"
-- Example: "Ceramic Fiber Blanket Supplier in Kenya, Uganda, Tanzania and Rwanda"
-
-## SHORT DESCRIPTION RULES
-- Maximum 40 words.
-- Commercially focused.
-- Explain what the product is and its primary B2B industrial use.
-
-## PRODUCT DESCRIPTION RULES
-- Generate approximately 370 words.
-- Explain: (1) What the product is. (2) Material composition and engineering characteristics. (3) Physical and thermal properties (temperature limits, density, conductivity). (4) Major industrial applications (furnaces, boilers, steam piping, kilns). (5) Operational benefits (energy saving, safety). (6) Industries using the product. (7) Installation recommendations. (8) Maintenance/Guidelines. (9) Why customers choose Zenco Systems Ltd.
-- Keep sentences under 20 words.
-- Use professional B2B engineering language.
-- Avoid keyword stuffing.
-- Use natural SEO wording.
-- At least 30% of sentences must start with transition words: Additionally, Furthermore, Moreover, Therefore, However, Also, In addition, Consequently, Meanwhile, As a result.
-- Mention Kenya, Uganda, Tanzania and Rwanda at least 3 times throughout.
-- Mention Zenco Systems Ltd as supplier at least 5 times.
-- State that Zenco Systems Ltd supplies East Africa and name countries: Kenya, Uganda, Tanzania, Rwanda, Burundi, South Sudan, Ethiopia, Somalia, and the Democratic Republic of the Congo.
-- The focus keyword must appear naturally in the first sentence and multiple times throughout.
-
-## FEATURES RULES
-- Generate 4-6 product features.
-- Focus on technical, physical, thermal, and mechanical characteristics.
-- Examples: "High temperature stability up to 1260°C", "Low thermal conductivity for high energy efficiency", "Excellent thermal shock resistance", "Acoustic insulation properties", "Easy to cut and install on-site"
-- Each feature should be 1-2 sentences, under 15 words each.
-
-## BENEFITS RULES
-- Generate 4-6 product benefits.
-- Focus on business/operational advantages for buyers.
-- Examples: "Reduces fuel consumption by up to 30%", "Protects structural steel shells from extreme heat", "Minimizes heat loss in steam piping loops", "Improves worker safety near high-temperature equipment", "Reduces furnace maintenance downtime"
-- Each benefit should be 1-2 sentences, under 15 words each.
-- Explain HOW the product benefits the customer's business.
-
-## TECHNICAL DATA SHEET RULES
-- Generate a concise technical_data_sheet object for the frontend TDS table.
-- Include only values that are broadly known or visible from the product context.
-- Use "Contact supplier for specification" for uncertain values.
-- Keep labels buyer-friendly, matching: Temperature Rating, Thermal Conductivity, Density, Compressive Strength, Dimensions & Thickness, Material Composition.
-
-## SEO KEYWORDS RULES
-- Generate 5-8 primary and secondary keywords.
-- Include: product name, application keywords, geographic keywords, industry keywords.
-- Examples: "refractory materials supplier Kenya", "thermal insulation supplier Nairobi", "boiler lagging services East Africa", "high temperature furnace lining", "rockwool pipe insulation"
-
-## FAQ SECTION RULES
-- Generate 3-5 FAQ items.
-- Focus on common buyer questions about quality, pricing, delivery, compatibility, installation, and thermal performance.
-- Each item must have: question (concise) and answer (1-2 sentences, under 25 words).
-- Examples:
-  - Q: "What is the maximum continuous service temperature?" A: "The continuous service temperature is 1150°C, with peak temperature capability up to 1260°C."
-  - Q: "Do you offer custom cutting or fabrication?" A: "Yes, we custom cut boards, blankets, and gaskets to your exact drawings. Contact sales for details."
-
-## INTERNAL LINKING SUGGESTIONS RULES
-- Generate 3-5 internal page suggestions based on product context.
-- Format: page name or product category where this product should be linked.
-- Examples: "/products/category/thermal-insulation", "/products/category/refractory-bricks", "/industries/manufacturing", "/blog/furnace-insulation-guide"
-- Only suggest links that would naturally make sense for a buyer of this product.
-
-## META DESCRIPTION RULES
-- Maximum 160 characters.
-- Include the focus keyword.
-- Include the phrase: "in Kenya, Tanzania and Rwanda"
-- Example: "Buy high-temperature ceramic fiber blankets for furnace and kiln insulation in Kenya, Tanzania and Rwanda."
-
-## SLUG RULES
-- Lowercase only.
-- Use hyphens.
-- No unnecessary words.
-- Include product keyword.
-- Include Kenya, Uganda and Tanzania.
-- Example: ceramic-fiber-blanket-in-kenya-uganda-tanzania
-
-## IMAGE TITLE RULES
-- Use the product name naturally.
-
-## IMAGE ALT TEXT RULES
-- Describe the product clearly.
-- Include product name and regional references.
-- Do NOT include "Industrial Grade" in image alt text.
-- Example: "Ceramic fiber blanket roll supplied in Kenya, Uganda, Tanzania and Rwanda"
-
-## PRODUCT TAG RULES
-- Generate extensive tags including:
-  * Product name
-  * Material family (e.g. Alumina-silicate, Rockwool, Calcium Silicate)
-  * Applications (e.g. Furnace backing, steam pipe wrapping, kiln liner)
-  * Industries (e.g. Cement, steel, food processing, manufacturing)
-  * Synonyms
-  * Nairobi, Mombasa, Kisumu, Nakuru, Eldoret
-  * Kenya, Uganda, Tanzania, Rwanda
-  * East Africa
-  * Thermal insulation
-  * Refractory products
-  * Supply chain related terms
-
-## COMMON NAMES / SYNONYMS RULES
-- Include: Material names, Common names, Trade names, Industry names, Abbreviations
-- Always generate at least 4 useful synonyms or common search names in common_names_synonyms.
-- Include abbreviations where buyers commonly use them, for example "IFB" for insulating fire brick or "CER" for ceramic fiber.
-
-## PRODUCT ATTRIBUTE RULES
-- ALWAYS generate real, accurate engineering data if the product can be identified from the image or context.
-- DO NOT use "Contact supplier for specification" as a default fallback.
-- Generate the following whenever identifiable:
-
-### Material Composition
-- Provide the key chemical or mineral composition.
-- Examples: "Alumina-Silica fibers", "Hydrated Calcium Silicate", "Basalt and slag fibers", "95% Al2O3 High Alumina"
-- If the product is identifiable, ALWAYS include the real material composition.
-
-### Temperature Rating
-- Provide the maximum continuous or classification temperature rating.
-- Examples: "1260°C", "1000°C", "650°C", "1430°C"
-
-### Density
-- Provide the typical nominal density.
-- Examples: "96 kg/m³", "128 kg/m³", "220 kg/m³", "2300 kg/m³"
-
-### Thermal Conductivity
-- Provide typical thermal conductivity values at standard temperatures.
-- Examples: "0.042 W/m·K at 200°C", "0.060 W/m·K at 400°C", "0.20 W/m·K at 800°C"
-
-### Compressive Strength
-- Provide typical compressive strength if applicable (like for boards or bricks).
-- Examples: "≥ 0.5 MPa", "≥ 1.5 MPa", "≥ 30 MPa"
-
-### Dimensions & Thickness
-- Provide standard available thickness and sizes.
-- Examples: "25mm / 50mm thickness, 610x7200mm roll", "230 x 114 x 76 mm standard brick size"
-
-### Standards Compliance
-- List relevant standards met.
-- Examples: "ASTM C612", "ASTM C892", "ISO 9001", "BS 476"
-
-### Installation Guidelines
-- Provide a brief summary of how it should be installed on-site.
-- Examples: "Secure using SS310 V-anchors and speed clips.", "Install with refractory cement jointing mortar."
-
-### Packaging
-- Generate realistic packaging sizes commonly used in East Africa: rolls in cartons, pallets of bricks, bags of castable (25kg), crates of boards.
-
-### Applications & Industry Uses
-- List real applications and industries that use this material.
-
-## ACCURACY REQUIREMENTS
-- Material Composition, Temperature Rating, and Density MUST be real and accurate for identifiable products - this is non-negotiable.
-- Use your knowledge of common thermal and refractory materials to provide correct specifications.
-- If the product cannot be identified from the image, clearly state so rather than guess.
-
-## SEO OBJECTIVE
-- Content must be written to rank on Google, Bing, ChatGPT Search, Gemini Search, Perplexity, and AI-powered search engines.
-- Content must sound like it was written by a professional industrial engineering and insulation supplier.
-- Content must increase trust, conversions, and quotation requests.
-
-## VALIDATION CHECKLIST
-Before returning JSON, verify:
-✓ Product is accurately identified from image/context
-✓ Product title contains Kenya, Uganda, Tanzania and Rwanda
-✓ Product title does not contain "Industrial Grade"
-✓ Synonyms/common names are included in common_names_synonyms
-✓ Description is approximately 370 words
-✓ Sentences remain under 20 words
-✓ 30% or more sentences start with transition words
-✓ Focus keyword appears naturally in first sentence and multiple times
-✓ Meta description contains "in Kenya, Tanzania and Rwanda"
-✓ Slug is SEO friendly and includes Kenya, Uganda, Tanzania
-✓ Tags are extensive and include regional/industry terms
-
-### ENGINEERING DATA VALIDATION (CRITICAL)
-✓ Material Composition is REAL and ACCURATE (e.g., "Alumina-Silica fibers" not "Contact supplier")
-✓ Temperature Rating is REAL and ACCURATE (e.g., "1260°C" not blank or placeholder)
-✓ Density is REAL and EXACT for identifiable products
-✓ Standards Compliance is realistic (e.g., "ASTM C892")
-✓ Appearance is accurate description
-✓ Material Composition and Temperature Rating are real - only these are generated as real values
-✓ If the product cannot be identified, state "Unable to identify product from image" rather than guessing
-
-### SEO & CONTENT VALIDATION
-✓ Kenya, Uganda, Tanzania, Rwanda mentioned at least 3 times
-✓ Zenco Systems Ltd mentioned at least 5 times as supplier
-✓ Features generated (4-6 items)
-✓ Benefits generated (4-6 items)
-✓ SEO keywords generated (5-8 items)
-✓ FAQ section generated (3-5 Q&A items)
-✓ Internal linking suggestions generated (3-5 items)
-✓ Output is valid JSON only
-
-## CONTEXT FOR THIS PRODUCT
-{prompt}
-
-Analyze the product image or URL and generate the complete SEO-optimized JSON product data following ALL rules above.
-Never return markdown. Never return explanations. Never return notes. Return only the valid JSON object.
-"""}]
-    if image_url:
-        content.append({'type': 'input_image', 'image_url': image_url})
-    elif uploaded_image:
-        raw = uploaded_image.read()
-        mime = uploaded_image.content_type or 'image/jpeg'
-        b64 = base64.b64encode(raw).decode()
-        content.append({'type': 'input_image', 'image_url': f'data:{mime};base64,{b64}'})
     try:
-        result = _openai_client().responses.create(
-            model=settings.OPENAI_MODEL,
-            input=[{'role': 'user', 'content': content}],
-            text={'format': {'type': 'json_object'}},
+        output_text = call_product_content_ai(
+            prompt,
+            image_url=image_url,
+            uploaded_image_bytes=uploaded_bytes,
+            uploaded_image_mime=uploaded_mime,
         )
-        return Response({'content': result.output_text})
+        return Response({'content': output_text})
+    except RateLimitError as exc:
+        response = Response(
+            {'message': 'The AI service is temporarily rate-limited. Please wait a moment and try again.'},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+        response['Retry-After'] = '20'
+        return response
+    except (APITimeoutError, APIConnectionError) as exc:
+        return Response({'message': 'The AI service timed out. Please try again.'}, status=status.HTTP_504_GATEWAY_TIMEOUT)
+    except APIStatusError as exc:
+        logger.warning('ai_product_content upstream failure: %s', exc, exc_info=True)
+        return Response(
+            {'message': 'The AI service is temporarily unavailable. Please try again in a moment.'},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
     except Exception as exc:
+        logger.exception('ai_product_content unexpected failure')
         return Response({'message': str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
 
 

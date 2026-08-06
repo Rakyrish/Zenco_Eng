@@ -259,22 +259,6 @@ export default function ProductCategoryBrowser({ categories, shelves }: ProductC
           )
         })}
       </div>
-
-      <div className="sr-only">
-        {shelves.map(({ category, products }) => (
-          <section key={category.id}>
-            <h2>{category.name}</h2>
-            <Link href={`/products/category/${category.slug}`}>View all {category.name} products</Link>
-            <ul>
-              {products.map(product => (
-                <li key={product.id}>
-                  <Link href={`/products/${product.slug}`}>{product.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
     </div>
   )
 }

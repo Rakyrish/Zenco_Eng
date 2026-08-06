@@ -39,9 +39,10 @@ export default function AdminUsersPage() {
   }
 
   const handleDeleteUser = (u: AdminUser) => {
-    confirm('Revoke Access', `Are you sure you want to remove access for "${u.full_name}"?`, () => {
-      setUsers(prev => prev.filter(x => x.id !== u.id))
-      success('Access Revoked', 'Administrator account removed.')
+    confirm('Revoke Access', `Are you sure you want to remove access for "${u.full_name}"? Their account will be deactivated and blocked from logging in.`, async () => {
+      await updateAdminUser(u.id, { is_active: false })
+      setUsers(prev => prev.map(x => (x.id === u.id ? { ...x, is_active: false } : x)))
+      success('Access Revoked', `${u.full_name}'s account has been deactivated and can no longer log in.`)
     })
   }
 

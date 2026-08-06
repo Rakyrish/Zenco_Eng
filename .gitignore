@@ -73,3 +73,14 @@ Thumbs.db
 .env.local
 .env.*.local
 !.env.example
+
+# Local backups and database dumps. A .env.bak-* copy is not matched by the
+# .env rules above, so secrets could previously be committed by accident; a
+# 10MB pg_dump was also sitting untracked in the repo root.
+*.bak
+*.bak.*
+*.bak?*
+.env.bak*
+*.sql
+*.dump
+product-prices-template.csv

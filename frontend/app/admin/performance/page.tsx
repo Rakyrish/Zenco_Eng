@@ -31,6 +31,7 @@ export default function AdminPerformancePage() {
   }, [])
 
   const latest = snapshots[0] || {}
+  const hasSnapshot = snapshots.length > 0
 
   const runHealthAudit = async () => {
     setLoading(true)
@@ -42,21 +43,23 @@ export default function AdminPerformancePage() {
     }
   }
 
-  const scoreCards = [
-    ['Performance', latest.performance_score || 0],
-    ['SEO', latest.seo_score || 0],
-    ['Accessibility', latest.accessibility_score || 0],
-    ['Best Practices', latest.best_practices_score || 0],
+  const notMeasured = 'Not measured'
+
+  const scoreCards: [string, string | number][] = [
+    ['Performance', latest.performance_score ?? notMeasured],
+    ['SEO', hasSnapshot ? (latest.seo_score ?? notMeasured) : notMeasured],
+    ['Accessibility', latest.accessibility_score ?? notMeasured],
+    ['Best Practices', latest.best_practices_score ?? notMeasured],
   ]
 
-  const vitals = [
-    ['LCP', `${latest.largest_contentful_paint || 0}s`],
-    ['FCP', `${latest.first_contentful_paint || 0}s`],
-    ['INP', `${latest.interaction_to_next_paint || 0}ms`],
-    ['CLS', latest.cumulative_layout_shift || 0],
-    ['Server Response', `${latest.server_response_time || 0}ms`],
-    ['Images', latest.image_optimization_status || 'unknown'],
-    ['Caching', latest.caching_status || 'unknown'],
+  const vitals: [string, string][] = [
+    ['LCP', latest.largest_contentful_paint != null ? `${latest.largest_contentful_paint}s` : notMeasured],
+    ['FCP', latest.first_contentful_paint != null ? `${latest.first_contentful_paint}s` : notMeasured],
+    ['INP', latest.interaction_to_next_paint != null ? `${latest.interaction_to_next_paint}ms` : notMeasured],
+    ['CLS', latest.cumulative_layout_shift != null ? String(latest.cumulative_layout_shift) : notMeasured],
+    ['Server Response', latest.server_response_time != null ? `${latest.server_response_time}ms` : notMeasured],
+    ['Images', latest.image_optimization_status || notMeasured],
+    ['Caching', latest.caching_status || notMeasured],
   ]
 
   return (

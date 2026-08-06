@@ -12,6 +12,15 @@ export const appConfig = {
   streetAddress: process.env.NEXT_PUBLIC_COMPANY_STREET_ADDRESS || '',
   city: process.env.NEXT_PUBLIC_COMPANY_CITY || '',
   country: process.env.NEXT_PUBLIC_COMPANY_COUNTRY || '',
+  // ISO 3166-1 alpha-2. Google requires the *code* (not the display name) in
+  // MerchantReturnPolicy.applicableCountry and in shipping DefinedRegion, so it
+  // is configured separately from the human-readable `country` above.
+  countryCode: (process.env.NEXT_PUBLIC_COMPANY_COUNTRY_CODE || 'KE').toUpperCase().slice(0, 2),
+  // Master switch for publishing prices anywhere public — product page and
+  // Product/Offer schema alike. Supply is quotation-based and rates move with
+  // the market, so this is off unless explicitly turned on. Off means a price
+  // typed into the admin stays internal instead of silently going live.
+  publishPrices: process.env.NEXT_PUBLIC_PUBLISH_PRICES === 'true',
   postalCode: process.env.NEXT_PUBLIC_COMPANY_POSTAL_CODE || '',
   openingHours: process.env.NEXT_PUBLIC_COMPANY_OPENING_HOURS || '',
   serviceArea: process.env.NEXT_PUBLIC_SERVICE_AREA || '',

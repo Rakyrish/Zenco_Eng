@@ -6,7 +6,7 @@ import { SERVICE_PAGES, serviceBySlug, industryBySlug } from '@/lib/navigation-c
 import { serviceDepthBySlug } from '@/lib/service-content'
 import { getCategories } from '@/lib/api'
 import { SITE_CONFIG } from '@/lib/constants'
-import { breadcrumbSchema, faqSchema, generatePageMetadata } from '@/lib/metadata'
+import { breadcrumbSchema, faqSchema, generatePageMetadata, serviceSchema } from '@/lib/metadata'
 import { whatsappHref } from '@/components/products/product-helpers'
 
 type ServiceDetailProps = {
@@ -70,6 +70,11 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
 
   return (
     <main className="min-h-screen bg-zinc-50 pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema({
+        name: service.title,
+        description: service.description,
+        slug: service.slug,
+      })) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema(breadcrumbs)) }} />
       {depth && depth.faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(depth.faqs)) }} />

@@ -69,15 +69,15 @@ const PHONE_NUMBER = SITE_CONFIG.phone
 const COMPANY_EMAIL = SITE_CONFIG.email
 
 const QUICK_PROMPTS = [
-  { label: '⚙️ Pumps & Compressors', text: 'What pumps and compressors do you supply?' },
-  { label: '📋 Get a Quote', text: 'I need a quotation for industrial equipment.' },
-  { label: '🔧 Maintenance Service', text: 'Do you offer maintenance and repair services?' },
-  { label: '📞 Talk to an Engineer', text: 'I need to speak with a technical engineer.' },
+  { label: '🧱 Refractory Bricks', text: 'What refractory bricks do you supply?' },
+  { label: '📋 Get a Quote', text: 'I need a quotation for refractory or insulation materials.' },
+  { label: '🔧 Installation Service', text: 'Do you offer installation and shutdown repair services?' },
+  { label: '📞 Talk to a Technical Expert', text: 'I need to speak with a technical expert.' },
 ]
 
 const WELCOME_MESSAGE = makeMessage(
   'assistant',
-  `👋 Hello! I'm **Zara**, your AI Engineering Assistant.\n\nI can help you with:\n• Equipment specifications & availability\n• Custom bulk quotes\n• Installation & maintenance services\n\nWhat can I assist you with today?`,
+  `👋 Hello! I'm **Zara**, your AI Refractory & Insulation Assistant.\n\nI can help you with:\n• Product specifications & availability\n• Custom bulk quotes\n• Installation & shutdown repair services\n\nWhat can I assist you with today?`,
 )
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -481,7 +481,7 @@ export default function ChatbotWidget() {
   // ── WhatsApp Direct launcher ──────────────────────────────────────────────
   const handleLaunchWhatsApp = () => {
     const defaultText = whatsappDept === 'sales'
-      ? `Hello ${SITE_CONFIG.name} Sales, I would like to inquire about industrial equipment procurement.`
+      ? `Hello ${SITE_CONFIG.name} Sales, I would like to inquire about refractory and insulation material procurement.`
       : `Hello ${SITE_CONFIG.name} Support, I have a technical or service inquiry.`
     const text = encodeURIComponent(whatsappMsg.trim() || defaultText)
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`
@@ -748,7 +748,7 @@ export default function ChatbotWidget() {
                       value={chatInput}
                       onChange={(e) => setChatInput(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="Ask Zara about industrial equipment, specs, or services…"
+                      placeholder="Ask Zara about refractory products, specs, or services…"
                       rows={1}
                       disabled={isChatLoading}
                       className="flex-1 resize-none bg-transparent text-[13px] text-gray-800 dark:text-gray-200 outline-none max-h-24 leading-relaxed"

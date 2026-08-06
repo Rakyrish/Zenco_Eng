@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAdminUser
 from django_filters.rest_framework import DjangoFilterBackend
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.text import slugify
 from django.utils.decorators import method_decorator
@@ -53,7 +54,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return Product.objects.filter(
-            is_active=True
+            is_active=True, status='published'
         ).select_related('category').order_by('sort_order', 'name')
 
     def get_serializer_class(self):
@@ -94,6 +95,15 @@ class ProductAdminViewSet(viewsets.ModelViewSet):
     filterset_fields = ['category__slug', 'status', 'availability', 'is_featured']
     search_fields = ['name', 'short_description', 'description', 'sku']
     ordering_fields = ['name', 'created_at', 'updated_at', 'stock_quantity']
+
+    def create(self, request, *args, **kwargs):
+        # Product.save() aborts creation with a ValidationError when the new
+        # product's normalized name matches an existing one (duplicate-name
+        # guardrail) — surface that as a clean 400 instead of a 500.
+        try:
+            return super().create(request, *args, **kwargs)
+        except ValidationError as exc:
+            return Response({'message': '; '.join(exc.messages) if hasattr(exc, 'messages') else str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=True, methods=['post'], url_path='upload-image')
     def upload_image(self, request, pk=None):

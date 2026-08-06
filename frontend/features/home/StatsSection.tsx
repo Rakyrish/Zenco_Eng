@@ -1,7 +1,7 @@
 'use client'
 
 import { Package, Calendar, Users, Globe } from 'lucide-react'
-import { COMPANY_STATS } from '@/lib/constants'
+import { SITE_CONFIG } from '@/lib/constants'
 
 const iconMap: Record<string, any> = {
   Package: Package,
@@ -10,11 +10,24 @@ const iconMap: Record<string, any> = {
   Globe: Globe,
 }
 
-export default function StatsSection() {
+interface StatsSectionProps {
+  productCount: number
+  clientCount: number
+}
+
+export default function StatsSection({ productCount, clientCount }: StatsSectionProps) {
+  const stats = [
+    { value: `${productCount.toLocaleString()}${productCount >= 50 ? '+' : ''}`, label: 'Products & Spares', icon: 'Package' },
+    ...(clientCount > 0
+      ? [{ value: `${clientCount.toLocaleString()}${clientCount >= 50 ? '+' : ''}`, label: 'Corporate Clients', icon: 'Users' }]
+      : [{ value: SITE_CONFIG.serviceArea, label: 'Service Area', icon: 'Globe' }]),
+    { value: '100%', label: 'Quality Assured', icon: 'CheckCircle' },
+  ]
+
   return (
     <section className="bg-white py-12 border-b border-gray-100 shadow-sm relative z-20 -mt-10 max-w-6xl mx-auto rounded-2xl px-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-        {COMPANY_STATS.map((stat, i) => {
+        {stats.map((stat, i) => {
           const Icon = iconMap[stat.icon] || Package
           return (
             <div key={i} className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left group">

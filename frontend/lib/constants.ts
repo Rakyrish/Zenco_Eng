@@ -17,6 +17,7 @@ export const SITE_CONFIG = {
     street: appConfig.streetAddress,
     city: appConfig.city,
     country: appConfig.country,
+    countryCode: appConfig.countryCode,
     postalCode: appConfig.postalCode,
   },
   social: {
@@ -33,6 +34,7 @@ export const SITE_CONFIG = {
   timeZone: appConfig.timeZone,
   currency: appConfig.currency,
   acceptedCurrencies: appConfig.acceptedCurrencies,
+  publishPrices: appConfig.publishPrices,
   coordinates: {
     latitude: appConfig.latitude,
     longitude: appConfig.longitude,
@@ -68,6 +70,7 @@ export const PRODUCT_CATEGORIES = [
 ] as const
 
 export const INDUSTRIES = [
+  { name: 'Cement Manufacturing', slug: 'cement-industry', icon: 'Building2' },
   { name: 'Steel & Metal Manufacturing', slug: 'steel-industry', icon: 'Factory' },
   { name: 'Power Generation & Energy', slug: 'power-plants', icon: 'Zap' },
   { name: 'Textile & Fibre Processing', slug: 'textile-industry', icon: 'Layers' },
@@ -78,14 +81,6 @@ export const INDUSTRIES = [
   { name: 'Sugar Processing & Agro-Industry', slug: 'sugar-industry', icon: 'Leaf' },
   { name: 'Mining & Minerals Processing', slug: 'mining', icon: 'Pickaxe' },
 ] as const
-
-export const COMPANY_STATS = [
-  { value: '5,000+', label: 'Products & Spares', icon: 'Package' },
-  { value: '150+', label: 'Corporate Clients', icon: 'Users' },
-  // { value: '24/7', label: 'Support & Maintenance', icon: 'Clock' },
-  { value: '100%', label: 'Quality Assured', icon: 'CheckCircle' },
-] as const
-
 
 export const INQUIRY_TYPES = [
   { value: 'general', label: 'General Inquiry' },
@@ -113,11 +108,12 @@ export const NAV_LINKS = [
     label: 'Services',
     href: '/services',
     children: [
-      { label: 'Equipment Installation', href: '/services/equipment-installation' },
-      { label: 'Maintenance & Repair', href: '/services/maintenance-repair' },
-      { label: 'Engineering Consultation', href: '/services/engineering-consultation' },
-      { label: 'Equipment Inspection', href: '/services/equipment-inspection' },
-      { label: 'Spare Parts Supply', href: '/services/spare-parts-supply' },
+      { label: 'Refractory & Insulation Installation', href: '/services/refractory-installation' },
+      { label: 'Furnace & Kiln Shutdown Repairs', href: '/services/maintenance-repair' },
+      { label: 'Technical Consultation', href: '/services/engineering-consultation' },
+      { label: 'Thermal Efficiency Audits', href: '/services/thermal-audits' },
+      { label: 'Refractory Condition Inspection', href: '/services/equipment-inspection' },
+      { label: 'Materials Supply', href: '/services/spare-parts-supply' },
     ],
   },
   {

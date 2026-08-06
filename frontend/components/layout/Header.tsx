@@ -272,7 +272,7 @@ export default function Header() {
                       <div className="bg-gradient-hero rounded-2xl p-6 text-white pattern-dots">
                         <p className="font-bold text-base mb-2">Need a Quote?</p>
                         <p className="text-white/70 text-sm mb-4">
-                          Get competitive pricing for industrial equipment and engineering services across {SITE_CONFIG.serviceArea}.
+                          Get competitive pricing for refractory and insulation materials across {SITE_CONFIG.serviceArea}.
                         </p>
                         <Link
                           href="/contact?type=quote"
@@ -337,7 +337,7 @@ export default function Header() {
                       <div className="bg-gradient-hero rounded-2xl p-6 text-white pattern-dots">
                         <p className="font-bold text-base mb-2">Sector Solutions</p>
                         <p className="text-white/70 text-sm mb-4">
-                          Zenco supplies industry-specific equipment and services across {SITE_CONFIG.serviceArea}.
+                          Zenco supplies industry-specific refractory and insulation materials across {SITE_CONFIG.serviceArea}.
                         </p>
                         <Link
                           href="/industries"
@@ -422,7 +422,7 @@ export default function Header() {
                   type="search"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search products, machinery, categories…"
+                  placeholder="Search products, materials, categories…"
                   className="w-full bg-white/10 border border-white/20 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder:text-white/50 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:bg-white/15 transition-all"
                 />
               </form>
@@ -443,13 +443,13 @@ export default function Header() {
                       >
                         <Link href={`/products/${product.slug}`} onClick={() => setSearchOpen(false)} className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-gray-100 dark:bg-gray-800">
                           {product.image ? (
-                            <Image src={product.image} alt={product.name} width={48} height={48} className="h-full w-full object-cover" />
+                            <Image src={product.image} alt={product.display_name || product.name} width={48} height={48} className="h-full w-full object-cover" />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-xs font-bold text-gray-400">Z</div>
                           )}
                         </Link>
                         <Link href={`/products/${product.slug}`} onClick={() => setSearchOpen(false)} className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-gray-950 dark:text-white">{product.name}</p>
+                          <p className="truncate text-sm font-bold text-gray-950 dark:text-white">{product.display_name || product.name}</p>
                           <p className="truncate text-xs text-gray-600 dark:text-gray-400">
                             {product.category_name || 'Product catalog'} · {(AVAILABILITY_LABELS[product.availability] || AVAILABILITY_LABELS.in_stock).label}
                           </p>
@@ -459,7 +459,7 @@ export default function Header() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-green-600 text-white hover:bg-green-700"
-                          aria-label={`Ask on WhatsApp about ${product.name}`}
+                          aria-label={`Ask on WhatsApp about ${product.display_name || product.name}`}
                         >
                           <MessageCircle size={16} />
                         </a>

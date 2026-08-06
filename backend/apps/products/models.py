@@ -1,9 +1,12 @@
 """
 Products & Categories models for Zenco Systems Ltd – Engineering Division
 """
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 import uuid
+
+from .naming import derive_display_name, derive_seo_title, find_duplicate_product, generate_slug_base, is_valid_slug
 
 
 class Category(models.Model):
@@ -71,9 +74,16 @@ class Product(models.Model):
         related_name='products'
     )
     name = models.CharField(max_length=255)
+    display_name = models.CharField(max_length=255, blank=True,
+        help_text='Clean product name for H1/cards/breadcrumbs/WhatsApp (no geo-keyphrase). '
+                  'Auto-derived from name if left blank — set manually to override.')
     slug = models.SlugField(max_length=280, unique=True, blank=True)
-    short_description = models.CharField(max_length=300, blank=True)
+    short_description = models.CharField(max_length=700, blank=True)
     description = models.TextField()
+    overview = models.TextField(blank=True,
+        help_text='350-450 word buying-guidance section (usage, packaging, selection '
+                  'guidance, regional availability, quotation CTA) — replaces the old '
+                  'templated "Available Across..." block on the product page.')
     specifications = models.JSONField(default=dict, blank=True,
         help_text='{"CAS Number": "64-17-5", "Purity": "99.5%", ...}')
     applications = models.JSONField(default=list, blank=True,
@@ -141,16 +151,34 @@ class Product(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            base_slug = slugify(self.name)
+        skip_duplicate_check = kwargs.pop('skip_duplicate_check', False)
+        # Defense-in-depth for the AI generator's duplicate-check instruction (Phase 6) —
+        # holds even if the LLM or an admin form ignores it. Only applies on creation;
+        # editing an existing row obviously matches itself and must not self-block.
+        if self._state.adding and not skip_duplicate_check:
+            duplicate = find_duplicate_product(self.name, exclude_pk=self.pk)
+            if duplicate:
+                raise ValidationError(
+                    f"A product matching '{self.name}' already exists "
+                    f"('{duplicate.name}', slug: {duplicate.slug}, id: {duplicate.id}). "
+                    f"Update that product instead of creating a duplicate. If this is "
+                    f"deliberate, save with skip_duplicate_check=True."
+                )
+        # Validate (not just fill) the slug — an admin form or the AI's own slug
+        # suggestion can supply a non-blank but malformed value, so blank-only
+        # generation isn't enough to keep the doorway/concatenation bugs out.
+        if not self.slug or not is_valid_slug(self.slug):
+            base_slug = generate_slug_base(self.name)
             slug = base_slug
             counter = 1
             while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug = f"{base_slug}-{counter}"
                 counter += 1
             self.slug = slug
+        if not self.display_name:
+            self.display_name = derive_display_name(self.name, self.schema_data)
         if not self.seo_title:
-            self.seo_title = f"{self.name} Supplier in Kenya | Buy {self.name} - Zenco"[:70]
+            self.seo_title = derive_seo_title(self.name)
         if not self.seo_description:
             apps_str = ""
             if isinstance(self.applications, list) and self.applications:
@@ -170,7 +198,7 @@ class Product(models.Model):
     @property
     def related_products(self):
         return Product.objects.filter(
-            category=self.category, is_active=True, is_deleted=False
+            category=self.category, is_active=True, is_deleted=False, status='published'
         ).exclude(pk=self.pk)[:4]
 
     @property

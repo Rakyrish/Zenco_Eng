@@ -117,6 +117,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             availability: product.availability,
             category_name: product.category.name,
             specifications: product.specifications || undefined,
+            sku: product.sku || undefined,
+            price: product.price_per_unit,
+            priceCurrency: product.price_currency,
           })),
         }}
       />

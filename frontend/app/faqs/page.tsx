@@ -4,16 +4,16 @@ import { faqSchema, generatePageMetadata } from '@/lib/metadata'
 
 const faqs = [
   {
-    question: 'How do I request an equipment quotation?',
-    answer: 'Use the quote form and include the product or machinery name, quantity, project specification, delivery location, and any technical requirements.',
+    question: 'How do I request a product quotation?',
+    answer: 'Use the quote form and include the product name, quantity, project specification, delivery location, and any technical requirements.',
   },
   {
     question: 'Can I search products by category?',
     answer: 'Yes. Browse product categories from the catalog or use site search to find matching products and categories.',
   },
   {
-    question: 'Do you support volume equipment supply?',
-    answer: 'Yes. Our engineering and logistics team coordinates bulk equipment supply, custom control integration, and dispatch planning for industrial buyers.',
+    question: 'Do you support volume material supply?',
+    answer: 'Yes. Our technical and logistics team coordinates bulk refractory and insulation material supply, custom specifications, and dispatch planning for industrial buyers.',
   },
   {
     question: 'What happens if a product is not listed?',

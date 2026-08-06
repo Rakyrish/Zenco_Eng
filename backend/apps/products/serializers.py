@@ -31,7 +31,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'short_description', 'category',
+            'id', 'name', 'display_name', 'slug', 'short_description', 'category',
             'category_name', 'category_slug', 'image', 'availability',
             'stock_quantity', 'is_featured', 'regions_available',
             'created_at', 'updated_at',
@@ -55,11 +55,16 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'short_description', 'description',
-            'category', 'specifications', 'applications', 'image',
+            'id', 'name', 'display_name', 'slug', 'short_description', 'description',
+            'overview', 'category', 'specifications', 'applications', 'image',
             'gallery', 'datasheet', 'packaging', 'availability', 'is_featured',
             'stock_quantity', 'regions_available', 'seo_title', 'seo_description',
             'schema_data', 'related_products', 'created_at', 'updated_at',
+            # Public-safe commercial fields. Needed so the product page can emit a
+            # valid Offer (Google requires price inside every Offer) as soon as a
+            # price is set in the admin. Deliberately excludes cost_per_unit and
+            # supplier_name, which stay confidential to the admin serializer.
+            'price_per_unit', 'price_currency', 'sku', 'unit',
         ]
 
 
@@ -80,8 +85,8 @@ class ProductAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'short_description', 'description',
-            'category', 'category_name', 'category_slug', 'image', 'gallery',
+            'id', 'name', 'display_name', 'slug', 'short_description', 'description',
+            'overview', 'category', 'category_name', 'category_slug', 'image', 'gallery',
             'specifications', 'applications', 'packaging', 'price_per_unit',
             'price_currency', 'availability', 'stock_quantity', 'reorder_level',
             'unit', 'sku', 'supplier_name', 'cost_per_unit', 'last_restocked',

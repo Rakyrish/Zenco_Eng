@@ -1,5 +1,9 @@
+from django.conf import settings
 from rest_framework import serializers
 from .models import BlogCategory, BlogPost, BlogImage
+
+# House byline used when a post has no attributable individual author.
+TEAM_BYLINE = "Zenco Engineering Team"
 from apps.products.models import Product
 from apps.services.models import Service
 
@@ -65,35 +69,70 @@ class BlogPostDetailSerializer(serializers.ModelSerializer):
     def get_schema_markup(self, obj):
         """Generates Google SEO compliant schema.org JSON-LD structures."""
         request = self.context.get('request')
+
+        # Every URL here was previously hardcoded to http://zencoengineering.com.
+        # The site is HTTPS-only and http:// 301-redirects, so each breadcrumb
+        # entry pointed at a redirect rather than the canonical URL. Drive them
+        # from SITE_URL instead.
+        site_url = (settings.SITE_URL or "https://zencoengineering.com").rstrip('/')
+        post_url = f"{site_url}/blog/{obj.slug}"
+
         featured_image_url = ""
         if obj.featured_image:
             if request:
                 featured_image_url = request.build_absolute_uri(obj.featured_image.url)
             else:
-                featured_image_url = f"http://zencoengineering.com{obj.featured_image.url}"
+                featured_image_url = f"{site_url}{obj.featured_image.url}"
+        elif obj.og_image:
+            featured_image_url = obj.og_image
+
+        # `image` is required for Article rich results. No published post
+        # currently has a featured image, which produced `"image": []` — an empty
+        # array is not a usable value, so fall back to the site's OG image.
+        if not featured_image_url:
+            featured_image_url = f"{site_url}/og-image.png"
+
+        # The old expression was
+        #   obj.author_name or (obj.author.get_full_name() if obj.author else "…")
+        # which returns "" whenever a linked user has no first/last name — the
+        # source of the empty `author.name` in production. Resolve each candidate
+        # and take the first non-blank one. The account username is deliberately
+        # not a candidate: publishing a bare login handle as the byline is worse
+        # for authorship signals than the team attribution.
+        author_name = next(
+            (name for name in (
+                (obj.author_name or "").strip(),
+                (obj.author.get_full_name() if obj.author else "").strip(),
+            ) if name),
+            TEAM_BYLINE,
+        )
 
         # 1. Article Schema
         article_schema = {
             "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": obj.title,
-            "image": [featured_image_url] if featured_image_url else [],
+            "@type": "BlogPosting",
+            "@id": f"{post_url}#article",
+            "mainEntityOfPage": {"@type": "WebPage", "@id": post_url},
+            "url": post_url,
+            "headline": obj.title[:110],
+            "image": [featured_image_url],
             "datePublished": obj.published_at.isoformat() if obj.published_at else obj.created_at.isoformat(),
             "dateModified": obj.updated_at.isoformat(),
+            "inLanguage": "en",
+            # A named individual is a Person; the house byline is not, so it is
+            # typed as the Organization it actually refers to.
             "author": {
-                "@type": "Person",
-                "name": obj.author_name or (obj.author.get_full_name() if obj.author else "Zenco Engineering Team")
+                "@type": "Person" if author_name != TEAM_BYLINE else "Organization",
+                "name": author_name,
+                "url": f"{site_url}/about",
             },
-            "publisher": {
-                "@type": "Organization",
-                "name": "Zenco Systems Ltd",
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": "https://res.cloudinary.com/dboska3dn/image/upload/v1716900000/zenco-engineering/logo.png"
-                }
-            },
-            "description": obj.excerpt or obj.seo_description
+            "publisher": {"@id": f"{site_url}/#organization"},
+            "description": obj.excerpt or obj.seo_description,
         }
+        if obj.category:
+            article_schema["articleSection"] = obj.category.name
+        if obj.tags:
+            article_schema["keywords"] = obj.tags if isinstance(obj.tags, str) else ", ".join(obj.tags)
 
         # 2. Breadcrumb Schema
         breadcrumb_schema = {
@@ -104,21 +143,21 @@ class BlogPostDetailSerializer(serializers.ModelSerializer):
                     "@type": "ListItem",
                     "position": 1,
                     "name": "Home",
-                    "item": "http://zencoengineering.com"
+                    "item": site_url,
                 },
                 {
                     "@type": "ListItem",
                     "position": 2,
                     "name": "Blog",
-                    "item": "http://zencoengineering.com/blog"
+                    "item": f"{site_url}/blog",
                 },
                 {
                     "@type": "ListItem",
                     "position": 3,
                     "name": obj.title,
-                    "item": f"http://zencoengineering.com/blog/{obj.slug}"
-                }
-            ]
+                    "item": post_url,
+                },
+            ],
         }
 
         schemas = [article_schema, breadcrumb_schema]

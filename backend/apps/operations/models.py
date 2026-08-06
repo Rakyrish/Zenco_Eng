@@ -95,19 +95,24 @@ class SiteSetting(models.Model):
 
 
 class PerformanceSnapshot(models.Model):
+    """
+    A snapshot of real Google PageSpeed Insights results for a page, taken at
+    created_at. Score/vital fields are null when a live PSI measurement could
+    not be obtained (no fabricated placeholder numbers are ever stored).
+    """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     page_path = models.CharField(max_length=255, default='/')
-    performance_score = models.PositiveSmallIntegerField(default=0)
+    performance_score = models.PositiveSmallIntegerField(null=True, blank=True)
     seo_score = models.PositiveSmallIntegerField(default=0)
-    accessibility_score = models.PositiveSmallIntegerField(default=0)
-    best_practices_score = models.PositiveSmallIntegerField(default=0)
-    largest_contentful_paint = models.FloatField(default=0)
-    first_contentful_paint = models.FloatField(default=0)
-    interaction_to_next_paint = models.FloatField(default=0)
-    cumulative_layout_shift = models.FloatField(default=0)
-    server_response_time = models.FloatField(default=0)
-    image_optimization_status = models.CharField(max_length=80, default='unknown')
-    caching_status = models.CharField(max_length=80, default='unknown')
+    accessibility_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    best_practices_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    largest_contentful_paint = models.FloatField(null=True, blank=True)
+    first_contentful_paint = models.FloatField(null=True, blank=True)
+    interaction_to_next_paint = models.FloatField(null=True, blank=True)
+    cumulative_layout_shift = models.FloatField(null=True, blank=True)
+    server_response_time = models.FloatField(null=True, blank=True)
+    image_optimization_status = models.CharField(max_length=80, null=True, blank=True)
+    caching_status = models.CharField(max_length=80, null=True, blank=True)
     broken_links = models.JSONField(default=list, blank=True)
     recommendations = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

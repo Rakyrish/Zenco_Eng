@@ -2,14 +2,15 @@
   "name": "zenco-systems-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "Zenco Systems Ltd – Engineering Division Website Frontend",
+  "description": "Zenco Systems Ltd \u2013 Engineering Division Website Frontend",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "validate-links": "node scripts/validate-links.mjs"
+    "validate-links": "node scripts/validate-links.mjs",
+    "verify-schema": "node scripts/verify-product-schema.mjs"
   },
   "dependencies": {
     "@google-analytics/data": "^6.1.0",

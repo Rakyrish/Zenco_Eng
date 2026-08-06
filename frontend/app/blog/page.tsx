@@ -5,14 +5,14 @@ import { generatePageMetadata, breadcrumbSchema } from '@/lib/metadata'
 import BlogListingContent from './BlogListingContent'
 
 export const metadata: Metadata = generatePageMetadata({
-  title: `Industrial Engineering Blog & Industry Insights`,
-  description: `Stay updated with the latest news, expert guides, plant safety protocols, machinery maintenance insights, and electrical calculations from ${SITE_CONFIG.fullName}.`,
+  title: `Refractory & Insulation Blog & Industry Insights`,
+  description: `Stay updated with the latest news, expert guides, refractory selection tips, and thermal insulation insights from ${SITE_CONFIG.fullName}.`,
   path: '/blog',
   keywords: [
-    'industrial engineering blog',
-    'machinery maintenance news Kenya',
-    'industrial automation guide',
-    'motor control safety guides East Africa',
+    'refractory and insulation blog',
+    'refractory maintenance news Kenya',
+    'thermal insulation guide',
+    'furnace lining guides East Africa',
     'Zenco Systems insights',
   ],
 })

@@ -1,28 +1,28 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Settings, Wrench, HardHat, Cpu, ShieldCheck, CheckCircle, Package } from 'lucide-react'
+import { ArrowRight, Settings, Wrench, HardHat, Flame, ShieldCheck, CheckCircle, Package } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 import { SERVICE_PAGES } from '@/lib/navigation-content'
 import { generatePageMetadata, breadcrumbSchema } from '@/lib/metadata'
 
 export const metadata: Metadata = generatePageMetadata({
-  title: `Industrial Engineering Services & Support`,
-  description: `Explore Zenco Systems' professional engineering services including equipment installation, preventive maintenance, automation systems, safety inspections, and spare parts logistics.`,
+  title: `Refractory & Insulation Services & Support`,
+  description: `Explore Zenco Systems' professional refractory and insulation services including installation, shutdown repairs, technical consultation, thermal audits, and materials supply.`,
   path: '/services',
   keywords: [
-    'industrial equipment installation Kenya',
-    'preventive maintenance contract',
-    'laser shaft alignment service',
-    'SCADA industrial automation',
-    'safety valve testing',
+    'refractory installation Kenya',
+    'furnace shutdown repair',
+    'refractory technical consultation',
+    'thermal efficiency audit',
+    'refractory condition inspection',
   ],
 })
 
 const iconBySlug = {
-  'equipment-installation': Settings,
+  'refractory-installation': Settings,
   'maintenance-repair': Wrench,
   'engineering-consultation': HardHat,
-  'industrial-automation': Cpu,
+  'thermal-audits': Flame,
   'equipment-inspection': ShieldCheck,
   'spare-parts-supply': Package,
 } as const
@@ -54,7 +54,7 @@ export default function ServicesPage() {
           <span className="section-tag">{SITE_CONFIG.name} Services</span>
           <h1 className="text-3xl md:text-5xl font-bold text-primary mb-3">Value-Added Solutions</h1>
           <p className="text-gray-500 leading-relaxed">
-            Beyond distribution, we provide full technical support, compliance expertise, and high-capacity engineering services to streamline industrial setups.
+            Beyond materials supply, we provide technical consultation, installation support, and shutdown-repair expertise to keep your kilns, furnaces, and boilers running efficiently.
           </p>
         </div>
 

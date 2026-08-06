@@ -12,9 +12,10 @@ export default function ProductCard({ product, priority = false }: { product: Pr
   const unavailable = isOutOfStock(product)
   const statusLabel = unavailable ? AVAILABILITY_LABELS.out_of_stock : label
   const forceWhiteStatus = unavailable || product.availability === 'in_stock'
+  const displayName = product.display_name || product.name
 
   return (
-    <article className="group flex h-full min-h-[255px] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xl sm:min-h-[340px] md:min-h-[390px]">
+    <article className="group flex h-full min-h-[215px] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xl sm:min-h-[250px] md:min-h-[280px]">
       <ProductImageFrame product={product} priority={priority} className="aspect-[4/3] w-full" />
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -28,7 +29,7 @@ export default function ProductCard({ product, priority = false }: { product: Pr
         </div>
 
         <h3 className="line-clamp-2 min-h-[2.25rem] break-words text-sm font-extrabold leading-snug text-primary transition group-hover:text-accent sm:min-h-[2.65rem] sm:text-base md:min-h-[3rem]">
-          <Link href={`/products/${product.slug}`}>{product.name}</Link>
+          <Link href={`/products/${product.slug}`}>{displayName}</Link>
         </h3>
         <div className="mt-2 sm:mt-3">
           <span
@@ -38,17 +39,13 @@ export default function ProductCard({ product, priority = false }: { product: Pr
             {unavailable ? 'Out of Stock' : statusLabel.label}
           </span>
         </div>
-        <p className="mt-3 hidden line-clamp-3 min-h-[4.25rem] text-sm leading-relaxed text-zinc-600 sm:block">
-          {product.short_description}
-        </p>
-
         <div className="mt-auto grid grid-cols-2 gap-1.5 pt-3 sm:gap-2 sm:pt-5">
           <a
             href={whatsappHref(product, 'catalog product card inquiry')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-green-600 px-2 text-xs font-bold text-white transition hover:bg-green-700 sm:h-10 sm:px-3"
-            aria-label={`Ask about ${product.name} on WhatsApp`}
+            aria-label={`Ask about ${displayName} on WhatsApp`}
             title="WhatsApp"
           >
             <MessageCircle size={15} />
@@ -57,11 +54,11 @@ export default function ProductCard({ product, priority = false }: { product: Pr
           <Link
             href={`/products/${product.slug}`}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-2 text-xs font-bold text-white transition hover:bg-primary-600 sm:h-10 sm:px-3"
-            aria-label={`View ${product.name}`}
+            aria-label={`View ${displayName}`}
             title="View Product"
           >
             <Eye size={15} />
-            <span className="hidden sm:inline whitespace-nowrap">Views Product</span>
+            <span className="hidden sm:inline whitespace-nowrap">View Product</span>
           </Link>
         </div>
       </div>

@@ -201,12 +201,6 @@ class BlogPostAdminViewSet(viewsets.ModelViewSet):
             avg_words = sum(word_counts) / len(word_counts)
             avg_read_time = max(1, round(avg_words / 200))
 
-        # Estimate metrics based on historical traffic models
-        organic_visits = round(total_views * 0.82)  # 82% organic search share
-        avg_ctr = 3.8  # 3.8% click-through rate to products/services
-        avg_bounce_rate = 42.5  # 42.5% average bounce rate
-        avg_conversion_rate = 1.9  # 1.9% inquiry conversion rate
-
         # Top Performing Blogs
         top_blogs = BlogPostListSerializer(
             posts.order_by('-views_count')[:5],
@@ -217,19 +211,46 @@ class BlogPostAdminViewSet(viewsets.ModelViewSet):
         # AI Generated post count
         ai_generated_count = BlogPost.objects.filter(quality_score__isnull=False).count()
 
+        # Derive the automation schedule from the actual Celery beat config
+        # rather than a hardcoded string, so this can never silently go stale.
+        # Celery's crontab keeps the original (pre-parsed) input on private
+        # `_orig_*` attributes purely for human-readable display purposes.
+        from django.conf import settings
+        blog_schedule_entries = [
+            entry for entry in settings.CELERY_BEAT_SCHEDULE.values()
+            if entry.get('task', '').startswith('apps.blog.tasks')
+        ]
+        schedule_days = sorted({
+            str(getattr(entry['schedule'], '_orig_day_of_week', entry['schedule'].day_of_week))
+            for entry in blog_schedule_entries if hasattr(entry.get('schedule'), 'day_of_week')
+        })
+        publish_times = sorted({
+            f"{getattr(entry['schedule'], '_orig_hour', entry['schedule'].hour)}:"
+            f"{str(getattr(entry['schedule'], '_orig_minute', entry['schedule'].minute)).zfill(2)}"
+            for entry in blog_schedule_entries if hasattr(entry.get('schedule'), 'hour')
+        })
+
         data = {
             "total_views": total_views,
-            "organic_visits": organic_visits,
-            "click_through_rate": avg_ctr,
+            # Organic/paid traffic split, click-through rate, bounce rate, and
+            # inquiry-conversion-from-blog rate all require a real analytics
+            # integration (e.g. GA4) segmented by traffic source and landing
+            # page, which isn't wired up yet — reported as unavailable rather
+            # than estimated.
+            "organic_visits": None,
+            "click_through_rate": None,
+            "bounce_rate": None,
+            "conversion_rate": None,
             "average_read_time": avg_read_time,
-            "bounce_rate": avg_bounce_rate,
-            "conversion_rate": avg_conversion_rate,
             "total_blog_count": total_posts,
             "ai_generated_count": ai_generated_count,
             "top_performing_blogs": top_blogs,
-            "visitor_trends": [
-                {"date": (timezone.now() - timezone.timedelta(days=i)).strftime("%Y-%m-%d"), "visits": round(total_views / 30 * (1 + (i % 5) * 0.1))}
-                for i in reversed(range(30))
-            ]
+            "visitor_trends": [],
+            "automation_schedule": {
+                "runs_per_week": len(blog_schedule_entries),
+                "days": schedule_days,
+                "times_eat": publish_times,
+            },
+            "message": "Traffic-source, CTR, bounce and conversion metrics require a Google Analytics (GA4) integration segmented by page — not yet connected for blog content.",
         }
         return Response(data)

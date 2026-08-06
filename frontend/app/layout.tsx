@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Alice } from 'next/font/google'
 import { SITE_CONFIG } from '@/lib/constants'
-import { organizationSchema, localBusinessSchema, websiteSchema, composeTitle, composeDescription } from '@/lib/metadata'
+import { organizationSchema, websiteSchema, composeTitle, composeDescription } from '@/lib/metadata'
 import ThemeProvider from '@/components/shared/ThemeProvider'
 import PublicChrome from '@/components/layout/PublicChrome'
 import GoogleAnalytics from '@/components/shared/GoogleAnalytics'
@@ -121,7 +121,8 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Organization Schema */}
+        {/* Organization + LocalBusiness — one node, one @id. Previously emitted
+            as two separate same-named nodes, which read as two companies. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -133,13 +134,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(websiteSchema()),
-          }}
-        />
-        {/* Local Business Schema */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessSchema()),
           }}
         />
         {/* Fonts are self-hosted via next/font — no third-party origin to

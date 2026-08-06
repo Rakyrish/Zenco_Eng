@@ -6,7 +6,12 @@ import type { ProductListItem } from '@/types'
 import { cloudinaryImage, productAlt } from './product-helpers'
 
 interface ProductImageFrameProps {
-  product: Pick<ProductListItem, 'name' | 'category_name' | 'image' | 'availability' | 'stock_quantity'>
+  product: Pick<ProductListItem, 'name' | 'image' | 'availability' | 'stock_quantity'> & {
+    display_name?: string
+    category_name?: string
+    category?: string | { name?: string }
+    schema_data?: Record<string, unknown>
+  }
   className?: string
   imageClassName?: string
   priority?: boolean

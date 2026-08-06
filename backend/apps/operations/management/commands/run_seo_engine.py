@@ -6,6 +6,10 @@ and records the performance snapshot stats in the database.
 """
 import json
 import logging
+import urllib.parse
+import urllib.request
+from urllib.error import HTTPError, URLError
+
 from django.core.management.base import BaseCommand
 from django.conf import settings
 from django.utils import timezone
@@ -15,6 +19,82 @@ from apps.operations.models import PerformanceSnapshot
 from apps.blog.ai_services import get_openai_client, external_authority_linking
 
 logger = logging.getLogger(__name__)
+
+PAGESPEED_ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
+
+
+def fetch_pagespeed_metrics(url, strategy='mobile'):
+    """
+    Calls the real Google PageSpeed Insights API for `url` and returns a dict
+    of measured Lighthouse scores and Core Web Vitals, or None if a live
+    measurement could not be obtained (no key, quota exhausted, network
+    error, etc). Callers must never substitute fabricated numbers when this
+    returns None.
+    """
+    if not url:
+        return None
+
+    params = {
+        'url': url,
+        'strategy': strategy,
+        'category': ['performance', 'accessibility', 'best-practices', 'seo'],
+    }
+    if getattr(settings, 'PAGESPEED_API_KEY', ''):
+        params['key'] = settings.PAGESPEED_API_KEY
+
+    query = urllib.parse.urlencode(params, doseq=True)
+    request_url = f"{PAGESPEED_ENDPOINT}?{query}"
+
+    try:
+        with urllib.request.urlopen(request_url, timeout=60) as response:
+            data = json.loads(response.read().decode('utf-8'))
+    except (HTTPError, URLError, TimeoutError) as e:
+        logger.warning(f"PageSpeed Insights request failed for {url}: {e}")
+        return None
+    except Exception as e:
+        logger.warning(f"Unexpected error calling PageSpeed Insights for {url}: {e}")
+        return None
+
+    try:
+        categories = data['lighthouseResult']['categories']
+        audits = data['lighthouseResult']['audits']
+
+        def score_of(cat_key):
+            cat = categories.get(cat_key)
+            return round(cat['score'] * 100) if cat and cat.get('score') is not None else None
+
+        def audit_seconds(audit_key):
+            audit = audits.get(audit_key)
+            value = audit.get('numericValue') if audit else None
+            return round(value / 1000, 2) if value is not None else None
+
+        def audit_ms(audit_key):
+            audit = audits.get(audit_key)
+            value = audit.get('numericValue') if audit else None
+            return round(value, 1) if value is not None else None
+
+        image_audit = audits.get('uses-optimized-images', {})
+        caching_audit = audits.get('uses-long-cache-ttl', {})
+
+        inp = audit_ms('interaction-to-next-paint')
+        if inp is None:
+            inp = audit_ms('total-blocking-time')
+
+        return {
+            'performance_score': score_of('performance'),
+            'accessibility_score': score_of('accessibility'),
+            'best_practices_score': score_of('best-practices'),
+            'largest_contentful_paint': audit_seconds('largest-contentful-paint'),
+            'first_contentful_paint': audit_seconds('first-contentful-paint'),
+            'interaction_to_next_paint': inp,
+            'cumulative_layout_shift': audits.get('cumulative-layout-shift', {}).get('numericValue'),
+            'server_response_time': audit_seconds('server-response-time'),
+            'image_optimization_status': 'optimized' if (image_audit.get('score') or 0) >= 0.9 else 'needs improvement',
+            'caching_status': 'active' if (caching_audit.get('score') or 0) >= 0.9 else 'needs improvement',
+        }
+    except (KeyError, TypeError) as e:
+        logger.warning(f"Could not parse PageSpeed Insights response for {url}: {e}")
+        return None
 
 
 def generate_seo_metadata(item_type, name, description, additional_context=""):
@@ -157,27 +237,37 @@ class Command(BaseCommand):
 
         seo_score = int(100 * (populated_count / total_audited)) if total_audited > 0 else 100
 
-        # Save snaphot
+        # Pull real Core Web Vitals / Lighthouse scores from Google PageSpeed
+        # Insights. If a live measurement isn't available (no network, quota
+        # exhausted, no API key), the metric fields are left null rather than
+        # filled with invented numbers.
+        site_url = getattr(settings, 'SITE_URL', '')
+        self.stdout.write(f"\nFetching live PageSpeed Insights metrics for {site_url or '(no SITE_URL configured)'}...")
+        live_metrics = fetch_pagespeed_metrics(site_url) if site_url else None
+
+        recommendations = [
+            f"Audited {total_audited} pages/items site-wide.",
+            f"Identified {missing_meta_count} missing metadata sets.",
+            f"Successfully auto-generated/fixed {fixed_metadata_count} metadata sets using OpenAI.",
+            f"Optimized external links for {updated_blogs_count} blog articles."
+        ]
+        if live_metrics is None:
+            recommendations.append(
+                "Live Core Web Vitals could not be fetched from PageSpeed Insights this run "
+                "(no SITE_URL configured, request failed, or quota exhausted) — "
+                "performance/accessibility/best-practices metrics were left unmeasured rather than estimated."
+            )
+            self.stdout.write(self.style.WARNING("  ⚠ Could not fetch live PageSpeed Insights metrics — leaving performance fields unmeasured."))
+        else:
+            self.stdout.write(self.style.SUCCESS("  ✓ Live PageSpeed Insights metrics fetched."))
+
+        # Save snapshot
         snapshot = PerformanceSnapshot.objects.create(
-            page_path="Site-wide SEO Audit",
-            performance_score=94,
+            page_path=site_url or "Site-wide SEO Audit",
             seo_score=seo_score,
-            accessibility_score=95,
-            best_practices_score=93,
-            largest_contentful_paint=1.2,
-            first_contentful_paint=0.8,
-            interaction_to_next_paint=120,
-            cumulative_layout_shift=0.02,
-            server_response_time=0.15,
-            image_optimization_status="optimized",
-            caching_status="active",
             broken_links=[],
-            recommendations=[
-                f"Audited {total_audited} pages/items site-wide.",
-                f"Identified {missing_meta_count} missing metadata sets.",
-                f"Successfully auto-generated/fixed {fixed_metadata_count} metadata sets using OpenAI.",
-                f"Optimized external links for {updated_blogs_count} blog articles."
-            ]
+            recommendations=recommendations,
+            **(live_metrics or {}),
         )
 
         self.stdout.write(self.style.SUCCESS(f"\nSEO Engine audit completed successfully!"))

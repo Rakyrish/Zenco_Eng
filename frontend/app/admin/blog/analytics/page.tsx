@@ -7,15 +7,17 @@ import { getBlogAnalytics } from '@/lib/admin/api'
 
 interface AnalyticsData {
   total_views: number
-  organic_visits: number
-  click_through_rate: number
+  organic_visits: number | null
+  click_through_rate: number | null
   average_read_time: number
-  bounce_rate: number
-  conversion_rate: number
+  bounce_rate: number | null
+  conversion_rate: number | null
   total_blog_count: number
   ai_generated_count: number
   top_performing_blogs: any[]
   visitor_trends: { date: string; visits: number }[]
+  automation_schedule: { runs_per_week: number; days: string[]; times_eat: string[] }
+  message?: string
 }
 
 function StatCard({ icon: Icon, label, value, sub, color }: { icon: any; label: string; value: string; sub?: string; color: string }) {
@@ -56,7 +58,9 @@ export default function BlogAnalyticsPage() {
     return <div className="text-center py-20 text-gray-400">Failed to load analytics. Please try again.</div>
   }
 
+  const hasTrends = data.visitor_trends.length > 0
   const maxVisits = Math.max(...data.visitor_trends.map(t => t.visits), 1)
+  const na = (v: number | null, suffix = '') => v == null ? 'N/A' : `${v}${suffix}`
 
   return (
     <div className="space-y-6 max-w-[1400px]">
@@ -76,14 +80,20 @@ export default function BlogAnalyticsPage() {
         </div>
       </div>
 
+      {data.message && (
+        <div className="text-xs text-gray-500 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-xl px-4 py-2.5">
+          {data.message}
+        </div>
+      )}
+
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={Eye} label="Total Views" value={data.total_views.toLocaleString()} sub="All time" color="bg-blue-500" />
-        <StatCard icon={TrendingUp} label="Organic Visits" value={data.organic_visits.toLocaleString()} sub="~82% organic share" color="bg-emerald-500" />
-        <StatCard icon={MousePointerClick} label="Click-Through Rate" value={`${data.click_through_rate}%`} sub="To products/services" color="bg-orange-500" />
+        <StatCard icon={TrendingUp} label="Organic Visits" value={na(data.organic_visits)} sub={data.organic_visits == null ? 'Requires GA4 integration' : undefined} color="bg-emerald-500" />
+        <StatCard icon={MousePointerClick} label="Click-Through Rate" value={na(data.click_through_rate, '%')} sub={data.click_through_rate == null ? 'Requires GA4 integration' : 'To products/services'} color="bg-orange-500" />
         <StatCard icon={Clock} label="Avg. Read Time" value={`${data.average_read_time} min`} sub="Per article" color="bg-purple-500" />
-        <StatCard icon={Percent} label="Bounce Rate" value={`${data.bounce_rate}%`} sub="Blog pages" color="bg-amber-500" />
-        <StatCard icon={TrendingUp} label="Conversion Rate" value={`${data.conversion_rate}%`} sub="Inquiry submissions" color="bg-rose-500" />
+        <StatCard icon={Percent} label="Bounce Rate" value={na(data.bounce_rate, '%')} sub={data.bounce_rate == null ? 'Requires GA4 integration' : 'Blog pages'} color="bg-amber-500" />
+        <StatCard icon={TrendingUp} label="Conversion Rate" value={na(data.conversion_rate, '%')} sub={data.conversion_rate == null ? 'Requires GA4 integration' : 'Inquiry submissions'} color="bg-rose-500" />
         <StatCard icon={Newspaper} label="Published Posts" value={data.total_blog_count.toLocaleString()} sub="Live articles" color="bg-[#0C094D]" />
         <StatCard icon={Bot} label="AI Generated" value={data.ai_generated_count.toLocaleString()} sub="Auto-published" color="bg-indigo-500" />
       </div>
@@ -97,25 +107,31 @@ export default function BlogAnalyticsPage() {
           </div>
           <BarChart2 size={20} className="text-gray-300" />
         </div>
-        <div className="flex items-end gap-1 h-36">
-          {data.visitor_trends.map((t, i) => {
-            const pct = (t.visits / maxVisits) * 100
-            const isWeekend = new Date(t.date).getDay() % 6 === 0
-            return (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
-                <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-semibold px-2 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                  {t.visits.toLocaleString()} · {t.date}
-                </div>
-                <div className={`w-full rounded-t-sm transition-all duration-300 ${isWeekend ? 'bg-[#F26C0C]/40' : 'bg-[#0C094D]/50 group-hover:bg-[#0C094D]'}`}
-                  style={{ height: `${Math.max(pct, 4)}%` }} />
-              </div>
-            )
-          })}
-        </div>
-        <div className="flex justify-between mt-2 text-[10px] text-gray-400">
-          <span>{data.visitor_trends[0]?.date}</span>
-          <span>{data.visitor_trends[data.visitor_trends.length - 1]?.date}</span>
-        </div>
+        {hasTrends ? (
+          <>
+            <div className="flex items-end gap-1 h-36">
+              {data.visitor_trends.map((t, i) => {
+                const pct = (t.visits / maxVisits) * 100
+                const isWeekend = new Date(t.date).getDay() % 6 === 0
+                return (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-semibold px-2 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                      {t.visits.toLocaleString()} · {t.date}
+                    </div>
+                    <div className={`w-full rounded-t-sm transition-all duration-300 ${isWeekend ? 'bg-[#F26C0C]/40' : 'bg-[#0C094D]/50 group-hover:bg-[#0C094D]'}`}
+                      style={{ height: `${Math.max(pct, 4)}%` }} />
+                  </div>
+                )
+              })}
+            </div>
+            <div className="flex justify-between mt-2 text-[10px] text-gray-400">
+              <span>{data.visitor_trends[0]?.date}</span>
+              <span>{data.visitor_trends[data.visitor_trends.length - 1]?.date}</span>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-gray-400 text-center py-10">No daily visit data available — requires a GA4 integration.</p>
+        )}
       </div>
 
       {/* Top Posts */}
@@ -162,15 +178,15 @@ export default function BlogAnalyticsPage() {
             <p className="text-xs text-indigo-200 mt-1">AI Articles Published</p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-            <p className="text-2xl font-extrabold">2×</p>
+            <p className="text-2xl font-extrabold">{data.automation_schedule.runs_per_week}×</p>
             <p className="text-xs text-indigo-200 mt-1">Weekly Generation Rate</p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-            <p className="text-2xl font-extrabold">Mon & Thu</p>
+            <p className="text-2xl font-extrabold capitalize">{data.automation_schedule.days.join(' & ') || 'N/A'}</p>
             <p className="text-xs text-indigo-200 mt-1">Scheduled Publish Days</p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-            <p className="text-2xl font-extrabold">9:00 AM</p>
+            <p className="text-2xl font-extrabold">{data.automation_schedule.times_eat.join(', ') || 'N/A'}</p>
             <p className="text-xs text-indigo-200 mt-1">Publish Time (EAT)</p>
           </div>
         </div>

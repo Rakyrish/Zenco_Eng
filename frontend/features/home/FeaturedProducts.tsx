@@ -46,9 +46,9 @@ export default async function FeaturedProducts() {
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="section-tag">Featured Products</span>
-            <h2 className="section-title">Industrial Product Catalog</h2>
+            <h2 className="section-title">Insulation &amp; Refractory Product Catalog</h2>
             <p className="section-subtitle mt-2 max-w-3xl">
-              Browse {SITE_CONFIG.name} products by category, compare availability quickly, and reach sales for fast quotation support.
+              Browse {SITE_CONFIG.name} refractory and insulation products by category, compare availability quickly, and reach sales for fast quotation support.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

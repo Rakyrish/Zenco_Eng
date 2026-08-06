@@ -40,6 +40,7 @@ LOCAL_APPS = [
     'apps.partners',
     'apps.accounts',
     'apps.operations',
+    'apps.newsletter',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -230,6 +231,11 @@ INQUIRY_NOTIFICATION_EMAIL = config('INQUIRY_NOTIFICATION_EMAIL', default='inqui
 API_BASE_URL = config('API_BASE_URL', default='')
 OPENAI_API_KEY = config('OPENAI_API_KEY', default='')
 OPENAI_MODEL = config('OPENAI_MODEL', default='gpt-4.1-mini')
+# Separate, stronger model just for long-form product content (description +
+# comparison paragraph) — gpt-4o-mini/4.1-mini under-comply with strict word-count
+# targets on long-form output. Kept distinct from OPENAI_MODEL so the chatbot and
+# blog automation (which use OPENAI_MODEL directly) are unaffected by this choice.
+OPENAI_MODEL_PRODUCT_CONTENT = config('OPENAI_MODEL_PRODUCT_CONTENT', default='gpt-4o-mini')
 COMPANY_NAME = config('COMPANY_NAME', default='Zenco Systems Ltd')
 COMPANY_EMAIL = config('COMPANY_EMAIL', default='info@zenithcoltd.com')
 COMPANY_PHONE_NUMBER = config('COMPANY_PHONE_NUMBER', default='')
@@ -245,6 +251,7 @@ GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
 GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
 GOOGLE_SHEETS_SPREADSHEET_ID = config('GOOGLE_SHEETS_SPREADSHEET_ID', default='')
 GOOGLE_SERVICE_ACCOUNT_JSON = config('GOOGLE_SERVICE_ACCOUNT_JSON', default='')
+PAGESPEED_API_KEY = config('PAGESPEED_API_KEY', default='')
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 LOGGING = {

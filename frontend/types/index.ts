@@ -17,6 +17,7 @@ export interface Category {
 export interface ProductListItem {
   id: string
   name: string
+  display_name: string
   slug: string
   short_description: string
   category: string
@@ -35,6 +36,7 @@ export interface ProductListItem {
 
 export interface ProductDetail extends Omit<ProductListItem, 'category' | 'category_name' | 'category_slug'> {
   description: string
+  overview: string
   category: Category
   // ProductDetailSerializer nests category as an object and does not send the flat
   // category_name/category_slug strings that ProductListSerializer sends — keep these
@@ -46,6 +48,8 @@ export interface ProductDetail extends Omit<ProductListItem, 'category' | 'categ
   gallery: string[]
   datasheet: string | null
   packaging?: string
+  sku?: string
+  unit?: string
   seo_title: string
   seo_description: string
   schema_data: Record<string, unknown>
@@ -172,6 +176,7 @@ export interface InquiryFormData {
   product_interest?: string
   quantity?: string
   message: string
+  website_hp?: string
 }
 
 // ─── API Response Types ──────────────────────────────────────────────────

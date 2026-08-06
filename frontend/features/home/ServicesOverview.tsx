@@ -1,38 +1,44 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Settings, Wrench, HardHat, Cpu, ClipboardCheck, Package } from 'lucide-react'
+import { ArrowRight, Settings, Wrench, HardHat, Flame, ClipboardCheck, Package } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 
 const services = [
   {
     icon: Settings,
-    title: 'Equipment Installation',
-    desc: 'Professional on-site installation and commissioning of pumps, compressors, motors, and industrial systems.',
-    href: '/services/equipment-installation',
+    title: 'Refractory & Insulation Installation',
+    desc: 'Technical support for on-site installation of refractory bricks, castables, ceramic fibre, and insulation systems.',
+    href: '/services/refractory-installation',
   },
   {
     icon: Wrench,
-    title: 'Maintenance & Repair',
-    desc: `Scheduled preventive maintenance and emergency repair services to minimise downtime across ${SITE_CONFIG.serviceArea}.`,
+    title: 'Furnace & Kiln Shutdown Repairs',
+    desc: `Planned shutdown repairs and emergency hot repair material supply to minimise downtime across ${SITE_CONFIG.serviceArea}.`,
     href: '/services/maintenance-repair',
   },
   {
     icon: HardHat,
-    title: 'Engineering Consultation',
-    desc: 'Feasibility studies, system design, and equipment selection for new construction and plant upgrades.',
+    title: 'Technical Consultation',
+    desc: 'Lining system design, material specification, and thermal calculations for new builds and relines.',
     href: '/services/engineering-consultation',
   },
   {
+    icon: Flame,
+    title: 'Thermal Efficiency Audits',
+    desc: 'Surface temperature surveys and heat-loss assessments with insulation upgrade recommendations.',
+    href: '/services/thermal-audits',
+  },
+  {
     icon: ClipboardCheck,
-    title: 'Equipment Inspection',
-    desc: 'Condition assessments, NDT testing, and compliance inspections for regulatory and insurance requirements.',
+    title: 'Refractory Condition Inspection',
+    desc: 'Wear assessments and material take-offs to plan relines ahead of scheduled shutdowns.',
     href: '/services/equipment-inspection',
   },
   {
     icon: Package,
-    title: 'Spare Parts Supply',
-    desc: 'OEM and aftermarket spare parts for all major brands, with express delivery across the region.',
+    title: 'Materials Supply',
+    desc: 'Refractory and insulation materials for all major kiln, furnace, and boiler brands, with express delivery.',
     href: '/services/spare-parts-supply',
   },
 ]
@@ -43,10 +49,10 @@ export default function ServicesOverview() {
       <div className="container-xl">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="section-tag">Our Services</span>
-          <h2 className="section-title">Engineering Services for Industrial Excellence</h2>
+          <h2 className="section-title">Services for Refractory & Insulation Excellence</h2>
           <p className="section-subtitle mt-2 mx-auto">
-            Beyond equipment supply, we provide end-to-end engineering support — from installation
-            and automation to maintenance and spare parts — ensuring your operations never stop.
+            Beyond materials supply, we provide end-to-end technical support — from installation
+            and consultation to shutdown repairs and audits — keeping your plant running efficiently.
           </p>
         </div>
 

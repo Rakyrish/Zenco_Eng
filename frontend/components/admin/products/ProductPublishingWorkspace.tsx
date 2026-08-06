@@ -50,8 +50,18 @@ type GeneratedMeta = {
   dimensions_thickness?: string
   standards_compliance?: string
   installation_guidelines?: string
-  industry_use?: string[]
   technical_data_sheet?: Record<string, string>
+  comparison_paragraph?: string
+  properties?: string[]
+  product_information_summary?: string
+  what_it_is?: string
+  why_it_matters?: string
+  main_application?: string
+  product_types?: string[]
+  why_buy_from_zenco?: string
+  packaging_options?: string[]
+  safe_handling_storage?: string
+  quality_assurance?: string
 }
 
 type Draft = ProductFormData & {
@@ -63,6 +73,7 @@ const emptyDraft: Draft = {
   slug: '',
   short_description: '',
   description: '',
+  overview: '',
   category: null,
   packaging: '',
   price_per_unit: null,
@@ -97,7 +108,13 @@ function cleanGeneratedProductName(value: string) {
 }
 
 function lines(value?: string[]) {
-  return (value || []).join('\n')
+  return asArray(value).join('\n')
+}
+
+function asArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String).filter(Boolean)
+  if (typeof value === 'string' && value.trim()) return [value.trim()]
+  return []
 }
 
 function splitLines(value: string) {
@@ -113,8 +130,9 @@ function calculateSeoScore(draft: Draft, meta: GeneratedMeta, hasImage: boolean)
     draft.seo_title.length >= 35 && draft.seo_title.length <= 70,
     draft.seo_description.length >= 120 && draft.seo_description.length <= 160,
     draft.slug.length > 4 && draft.slug.length < 80,
-    draft.description.length >= 450,
+    draft.description.length >= 4000,
     draft.short_description.length >= 50,
+    Boolean(meta.comparison_paragraph),
     Object.keys(draft.specifications).length >= 3,
     draft.applications.length >= 3,
     (meta.features || []).length >= 3,
@@ -140,6 +158,8 @@ function seoSuggestions(draft: Draft, meta: GeneratedMeta, hasImage: boolean) {
     draft.seo_description.length > 160 && 'Meta description is too long.',
     !draft.image_alt_text && 'Add descriptive image alt text.',
     (meta.faq_section || []).length < 3 && 'Add at least three FAQ entries for rich snippet coverage.',
+    !meta.comparison_paragraph && 'Add a comparison paragraph vs. a common alternative — this is what matches competitor content depth.',
+    draft.description.length < 4000 && 'Description is thinner than the ~700-900 word target needed to match competitor content depth.',
     (meta.seo_keywords || []).length < 5 && 'Add primary and secondary SEO keywords.',
     draft.applications.length < 3 && 'Add more applications and use cases.',
     !meta.focus_keyword && 'Define a focus keyword for SEO targeting.',
@@ -156,6 +176,7 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
   const [categories, setCategories] = useState<AdminProductCategory[]>([])
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageUrl, setImageUrl] = useState('')
+  const [knownSpecs, setKnownSpecs] = useState('')
   const [preview, setPreview] = useState<string | null>(null)
   const [urlState, setUrlState] = useState<'idle' | 'loading' | 'valid' | 'error'>('idle')
   const [generating, setGenerating] = useState(false)
@@ -199,7 +220,17 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       dimensions_thickness: String(schema.dimensions_thickness || ''),
       standards_compliance: String(schema.standards_compliance || ''),
       installation_guidelines: String(schema.installation_guidelines || ''),
-      industry_use: schema.industry_use as string[] | undefined,
+      comparison_paragraph: String(schema.comparison_paragraph || ''),
+      properties: schema.properties as string[] | undefined,
+      product_information_summary: String(schema.product_information_summary || ''),
+      what_it_is: String(schema.what_it_is || ''),
+      why_it_matters: String(schema.why_it_matters || ''),
+      main_application: String(schema.main_application || ''),
+      product_types: schema.product_types as string[] | undefined,
+      why_buy_from_zenco: String(schema.why_buy_from_zenco || ''),
+      packaging_options: schema.packaging_options as string[] | undefined,
+      safe_handling_storage: String(schema.safe_handling_storage || ''),
+      quality_assurance: String(schema.quality_assurance || ''),
     })
   }, [product])
 
@@ -243,30 +274,32 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
     const productName = cleanGeneratedProductName(generated.product_title || generated.product_name || generated.name || draft.name)
     const shortDesc = generated.short_product_description || generated.short_description || generated.product_summary || draft.short_description
     const longDesc = generated.product_description || generated.long_description || generated.full_product_description || draft.description
+    const overview = generated.product_overview || draft.overview
+    const generatedSeoTitle = generated.seo_title || ''
     const metaDesc = generated.meta_description || generated.seo_meta_description || draft.seo_description
     const slug = generated.seo_slug || generated.url_slug || generated.slug || generated.slug_suggestions?.[0] || productName
     
     // Extract product attributes if available
     const attrs = generated.product_attributes || {}
     const applications = generated.product_attributes?.applications || generated.applications || draft.applications
-    const industryUse = generated.product_attributes?.industry_use || generated.industries_served || []
+    const industryUse = asArray(generated.product_attributes?.industry_use || generated.industries_served)
     const packagingValue = generated.product_attributes?.packaging || generated.packaging || draft.packaging || 'Confirm packaging'
     const packaging = Array.isArray(packagingValue) ? packagingValue.join(', ') : (packagingValue || '')
-    const synonyms = Array.isArray(generated.common_names_synonyms) ? generated.common_names_synonyms.map(String).filter(Boolean) : []
-    
+    const synonyms = asArray(generated.common_names_synonyms)
+
     const nextMeta: GeneratedMeta = {
-      benefits: generated.benefits || [],
-      features: generated.features || [],
-      faq_section: generated.faq_section || [],
+      benefits: asArray(generated.benefits),
+      features: asArray(generated.features),
+      faq_section: Array.isArray(generated.faq_section) ? generated.faq_section : [],
       industries_served: industryUse,
-      internal_linking_suggestions: generated.internal_linking_suggestions || [],
-      seo_keywords: Array.isArray(generated.seo_keywords) ? generated.seo_keywords : (generated.seo_keywords ? [generated.seo_keywords] : generated.focus_keyword ? [generated.focus_keyword] : []),
+      internal_linking_suggestions: asArray(generated.internal_linking_suggestions),
+      seo_keywords: asArray(generated.seo_keywords).length ? asArray(generated.seo_keywords) : asArray(generated.focus_keyword),
       image_alt_text: cleanGeneratedProductName(generated.image_alt_text || ''),
       opengraph_description: generated.opengraph_description || '',
       schema_friendly_content: generated.schema_friendly_content || {},
-      safety_considerations: generated.safety_considerations || [],
-      category_suggestions: generated.category_suggestions || [],
-      product_tags: generated.product_tags || [],
+      safety_considerations: asArray(generated.safety_considerations),
+      category_suggestions: asArray(generated.category_suggestions),
+      product_tags: asArray(generated.product_tags),
       common_names_synonyms: synonyms,
       focus_keyword: generated.focus_keyword || '',
       material_composition: attrs.material_composition || '',
@@ -277,8 +310,18 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       dimensions_thickness: attrs.dimensions_thickness || '',
       standards_compliance: attrs.standards_compliance || '',
       installation_guidelines: attrs.installation_guidelines || '',
-      industry_use: industryUse,
       technical_data_sheet: generated.technical_data_sheet || generated.tds || attrs.technical_data_sheet || {},
+      comparison_paragraph: generated.comparison_paragraph || '',
+      properties: asArray(generated.properties),
+      product_information_summary: generated.product_information_summary || '',
+      what_it_is: generated.what_it_is || '',
+      why_it_matters: generated.why_it_matters || '',
+      main_application: generated.main_application || '',
+      product_types: asArray(generated.product_types),
+      why_buy_from_zenco: generated.why_buy_from_zenco || '',
+      packaging_options: asArray(generated.packaging_options),
+      safe_handling_storage: generated.safe_handling_storage || '',
+      quality_assurance: generated.quality_assurance || '',
     }
     
     setMeta(nextMeta)
@@ -286,9 +329,10 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
       ...prev,
       name: limit(productName, 255),
       slug: slugify(cleanGeneratedProductName(slug)),
-      short_description: limit(shortDesc, 300),
+      short_description: limit(shortDesc, 700),
       description: longDesc,
-      seo_title: limit(cleanGeneratedProductName(generated.seo_title || productName), 70),
+      overview,
+      seo_title: limit(cleanGeneratedProductName(generatedSeoTitle || productName), 70),
       seo_description: limit(metaDesc, 160),
       specifications: {
         ...(synonyms.length ? { 'Synonyms': synonyms.join(', ') } : {}),
@@ -324,7 +368,11 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
     setGenerating(true)
     setMessage('')
     try {
-      const result = await generateProductContent({ image: imageFile || undefined, image_url: imageFile ? undefined : imageUrl })
+      const result = await generateProductContent({
+        image: imageFile || undefined,
+        image_url: imageFile ? undefined : imageUrl,
+        prompt: knownSpecs.trim() || undefined,
+      })
       applyGenerated(JSON.parse(result.content))
       
       // Build success message with generated fields summary
@@ -334,7 +382,10 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
         generated.product_description && '✓ Description',
         (generated.features && generated.features.length > 0) && `✓ Features (${generated.features.length})`,
         (generated.benefits && generated.benefits.length > 0) && `✓ Benefits (${generated.benefits.length})`,
+        (generated.properties && generated.properties.length > 0) && `✓ Properties (${generated.properties.length})`,
         (generated.faq_section && generated.faq_section.length > 0) && `✓ FAQ (${generated.faq_section.length})`,
+        generated.comparison_paragraph && '✓ Comparison Paragraph',
+        generated.why_buy_from_zenco && '✓ Why Buy From Zenco',
         (generated.seo_keywords && generated.seo_keywords.length > 0) && `✓ SEO Keywords (${generated.seo_keywords.length})`,
         (generated.internal_linking_suggestions && generated.internal_linking_suggestions.length > 0) && `✓ Internal Links (${generated.internal_linking_suggestions.length})`,
         generated.product_attributes && '✓ Technical Attributes',
@@ -390,7 +441,8 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
         status,
         name: limit(draft.name, 255),
         slug: slugify(draft.slug || draft.name),
-        short_description: limit(draft.short_description, 300),
+        short_description: limit(draft.short_description, 700),
+        overview: draft.overview,
         seo_title: limit(draft.seo_title || draft.name, 70),
         seo_description: limit(draft.seo_description || draft.short_description, 160),
         schema_data: {
@@ -470,6 +522,19 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
                 {urlState === 'idle' && 'The preview appears as soon as a URL is entered.'}
               </p>
             </div>
+            <div className="mt-3">
+              <label className={label}>Known specifications (optional)</label>
+              <textarea
+                value={knownSpecs}
+                onChange={e => setKnownSpecs(e.target.value)}
+                rows={3}
+                placeholder="Paste real supplier spec sheet figures or the exact product/model name here — the AI will use these as ground truth instead of estimating them from the photo."
+                className={`${input} resize-y`}
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Without this, technical specs (temperature rating, density, etc.) are AI-estimated typical values for the material class — always verify before publishing.
+              </p>
+            </div>
             <button onClick={generate} disabled={generating || urlState === 'error'} className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#F26C0C] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-orange-600 disabled:opacity-60">
               {generating ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Generate Product
             </button>
@@ -502,22 +567,64 @@ export default function ProductPublishingWorkspace({ product }: { product?: Admi
               <input value={draft.slug} onChange={e => setField('slug', slugify(e.target.value))} className={input} />
             </div>
             <div className="md:col-span-2">
-              <label className={label}>Product Summary</label>
-              <input value={draft.short_description} onChange={e => setField('short_description', e.target.value)} className={input} />
+              <label className={label}>Intro (renders under the H1 — 4-6 sentences)</label>
+              <textarea value={draft.short_description} onChange={e => setField('short_description', e.target.value)} rows={3} className={`${input} resize-y`} />
             </div>
             <div className="md:col-span-2">
               <label className={label}>Full Product Description</label>
               <textarea value={draft.description} onChange={e => setField('description', e.target.value)} rows={8} className={`${input} resize-y`} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={label}>Overview (buying-guide section — 350-450 words, replaces "Available Across..." block)</label>
+              <textarea value={draft.overview} onChange={e => setField('overview', e.target.value)} rows={8} className={`${input} resize-y`} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={label}>Comparison Paragraph (vs. common alternative)</label>
+              <textarea value={meta.comparison_paragraph || ''} onChange={e => setMeta(prev => ({ ...prev, comparison_paragraph: e.target.value }))} rows={4} className={`${input} resize-y`} placeholder="e.g. When to choose this over the common substitute/adjacent grade, and when the alternative is the better pick." />
+            </div>
+          </section>
+
+          <section className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <label className={label}>Product Information Summary</label>
+              <textarea value={meta.product_information_summary || ''} onChange={e => setMeta(prev => ({ ...prev, product_information_summary: e.target.value }))} rows={2} className={`${input} resize-y`} placeholder="40-60 word scannable snapshot: material class, primary use, key spec." />
+            </div>
+            <div>
+              <label className={label}>What It Is</label>
+              <textarea value={meta.what_it_is || ''} onChange={e => setMeta(prev => ({ ...prev, what_it_is: e.target.value }))} rows={4} className={`${input} resize-y`} />
+            </div>
+            <div>
+              <label className={label}>Why It Matters</label>
+              <textarea value={meta.why_it_matters || ''} onChange={e => setMeta(prev => ({ ...prev, why_it_matters: e.target.value }))} rows={4} className={`${input} resize-y`} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={label}>Main Application</label>
+              <textarea value={meta.main_application || ''} onChange={e => setMeta(prev => ({ ...prev, main_application: e.target.value }))} rows={3} className={`${input} resize-y`} placeholder="The single headline use case for this product." />
+            </div>
+            <div className="md:col-span-2">
+              <label className={label}>Why Buy From Zenco</label>
+              <textarea value={meta.why_buy_from_zenco || ''} onChange={e => setMeta(prev => ({ ...prev, why_buy_from_zenco: e.target.value }))} rows={3} className={`${input} resize-y`} />
+            </div>
+            <TextList title="Product Types (where applicable)" value={lines(meta.product_types)} onChange={value => setMeta(prev => ({ ...prev, product_types: splitLines(value) }))} inputClass={input} />
+            <TextList title="Available Packaging Options" value={lines(meta.packaging_options)} onChange={value => setMeta(prev => ({ ...prev, packaging_options: splitLines(value) }))} inputClass={input} />
+            <div>
+              <label className={label}>Safe Handling & Storage</label>
+              <textarea value={meta.safe_handling_storage || ''} onChange={e => setMeta(prev => ({ ...prev, safe_handling_storage: e.target.value }))} rows={4} className={`${input} resize-y`} />
+            </div>
+            <div>
+              <label className={label}>Quality Assurance</label>
+              <textarea value={meta.quality_assurance || ''} onChange={e => setMeta(prev => ({ ...prev, quality_assurance: e.target.value }))} rows={4} className={`${input} resize-y`} />
             </div>
           </section>
 
           <section className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950 md:grid-cols-2">
             <TextList title="Features" value={lines(meta.features)} onChange={value => setMeta(prev => ({ ...prev, features: splitLines(value) }))} inputClass={input} />
             <TextList title="Benefits" value={lines(meta.benefits)} onChange={value => setMeta(prev => ({ ...prev, benefits: splitLines(value) }))} inputClass={input} />
-            <TextList title="Applications" value={lines(draft.applications)} onChange={value => setField('applications', splitLines(value))} inputClass={input} />
+            <TextList title="Properties (15)" value={lines(meta.properties)} onChange={value => setMeta(prev => ({ ...prev, properties: splitLines(value) }))} inputClass={input} />
+            <TextList title="Applications (15)" value={lines(draft.applications)} onChange={value => setField('applications', splitLines(value))} inputClass={input} />
             <TextList title="Industries Served" value={lines(meta.industries_served)} onChange={value => setMeta(prev => ({ ...prev, industries_served: splitLines(value) }))} inputClass={input} />
             <KeyValueEditor specs={draft.specifications} setSpecs={specifications => setField('specifications', specifications)} inputClass={input} />
-            <TextList title="FAQ" value={(meta.faq_section || []).map(item => typeof item === 'string' ? item : `${item.question}\n${item.answer}`).join('\n\n')} onChange={value => setMeta(prev => ({ ...prev, faq_section: splitLines(value) }))} inputClass={input} />
+            <FaqEditor items={meta.faq_section || []} onChange={faq_section => setMeta(prev => ({ ...prev, faq_section }))} inputClass={input} />
           </section>
 
           <section className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950 md:grid-cols-2">
@@ -756,6 +863,42 @@ function TextList({ title, value, onChange, inputClass }: { title: string; value
     <div>
       <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300">{title}</label>
       <textarea value={value} onChange={e => onChange(e.target.value)} rows={6} className={`${inputClass} resize-y`} />
+    </div>
+  )
+}
+
+function FaqEditor({ items, onChange, inputClass }: {
+  items: { question: string; answer: string }[] | string[]
+  onChange: (items: { question: string; answer: string }[]) => void
+  inputClass: string
+}) {
+  const normalized: { question: string; answer: string }[] = (Array.isArray(items) ? items : []).map(item =>
+    typeof item === 'string' ? { question: item, answer: '' } : item
+  )
+  const update = (index: number, field: 'question' | 'answer', value: string) => {
+    const next = [...normalized]
+    next[index] = { ...next[index], [field]: value }
+    onChange(next)
+  }
+  const remove = (index: number) => onChange(normalized.filter((_, i) => i !== index))
+  const add = () => onChange([...normalized, { question: '', answer: '' }])
+
+  return (
+    <div className="md:col-span-2">
+      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300">FAQ (15)</label>
+      <div className="space-y-2">
+        {normalized.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-md border border-gray-200 p-2 dark:border-gray-700 md:grid-cols-[1fr_1fr_auto]">
+            <input value={item.question} placeholder="Question" onChange={e => update(index, 'question', e.target.value)} className={inputClass} />
+            <input value={item.answer} placeholder="Answer" onChange={e => update(index, 'answer', e.target.value)} className={inputClass} />
+            <button type="button" onClick={() => remove(index)} aria-label="Remove FAQ item" className="rounded-md border border-gray-200 px-2 text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
+              <X size={14} />
+            </button>
+          </div>
+        ))}
+        {!normalized.length && <p className="text-xs text-gray-500 dark:text-gray-400">No FAQ items. Generate with AI or add one below.</p>}
+      </div>
+      <button type="button" onClick={add} className="mt-2 text-xs font-bold text-[#F26C0C]">Add FAQ item</button>
     </div>
   )
 }

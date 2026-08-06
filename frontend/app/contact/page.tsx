@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 import { whatsappHref } from '@/components/products/product-helpers'
 import { SITE_CONFIG } from '@/lib/constants'
-import { generatePageMetadata, breadcrumbSchema, localBusinessSchema } from '@/lib/metadata'
+import { generatePageMetadata, breadcrumbSchema, ORGANIZATION_ID } from '@/lib/metadata'
 import ContactPageContent from './ContactPageContent'
 
 export const metadata: Metadata = generatePageMetadata({
@@ -35,11 +35,20 @@ export default function ContactPage() {
           __html: JSON.stringify(breadcrumbSchema(breadcrumbs)),
         }}
       />
-      {/* Local Business Schema on Contact Page */}
+      {/* ContactPage referencing the sitewide business node. The full
+          LocalBusiness block used to be repeated here, duplicating the one the
+          root layout already emits on every page. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema()),
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ContactPage',
+            url: `${SITE_CONFIG.url}/contact`,
+            name: 'Contact Zenco Systems Ltd',
+            description: 'Request quotations, technical specifications and lead times for refractory and insulation supply.',
+            mainEntity: { '@id': ORGANIZATION_ID },
+          }),
         }}
       />
       <div className="container-xl px-4">

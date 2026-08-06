@@ -95,9 +95,9 @@ export default function AdminDashboardPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <StatsCard loading={loading} label="Total Products" value={stats.total_products} icon={<Package size={18} />} color="blue" trend={{ value: 5, label: 'vs last month' }} />
+        <StatsCard loading={loading} label="Total Products" value={stats.total_products} icon={<Package size={18} />} color="blue" />
         <StatsCard loading={loading} label="Blog Posts" value={stats.total_blog_posts} icon={<FileText size={18} />} color="purple" />
-        <StatsCard loading={loading} label="Inquiries" value={stats.total_inquiries} icon={<MessageSquare size={18} />} color="green" trend={{ value: 12 }} />
+        <StatsCard loading={loading} label="Inquiries" value={stats.total_inquiries} icon={<MessageSquare size={18} />} color="green" />
         <StatsCard loading={loading} label="Quote Requests" value={stats.total_quotes} icon={<ShoppingCart size={18} />} color="orange" />
         <StatsCard loading={loading} label="Chatbot Chats" value={stats.total_chatbot_chats} icon={<Bot size={18} />} color="amber" />
         <StatsCard loading={loading} label="Low Stock Items" value={stats.low_stock_alerts} icon={<AlertTriangle size={18} />} color="red" />

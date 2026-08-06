@@ -1,6 +1,6 @@
 'use client'
 
-import { ShieldCheck, Truck, Settings, HeartHandshake, Award, Cpu } from 'lucide-react'
+import { ShieldCheck, Truck, Settings, HeartHandshake, Award, Flame } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants'
 
 const features = [
@@ -12,17 +12,17 @@ const features = [
   {
     icon: Settings,
     title: 'Expert Technical Support',
-    desc: 'Our team of certified engineers provides installation, commissioning, and post-sale technical assistance.',
+    desc: 'Our team provides material selection, installation guidance, and post-sale technical assistance for every project.',
   },
   {
     icon: Truck,
     title: 'Reliable Regional Delivery',
-    desc: `We deliver heavy machinery, spares, and automation systems safely across ${SITE_CONFIG.serviceArea} with tracked logistics.`,
+    desc: `We deliver refractory and insulation materials safely across ${SITE_CONFIG.serviceArea} with tracked logistics.`,
   },
   {
-    icon: Cpu,
-    title: 'Automation & Smart Systems',
-    desc: 'From PLCs to SCADA integration, we supply and install modern industrial automation solutions.',
+    icon: Flame,
+    title: 'High-Temperature Grade Materials',
+    desc: 'From 1000°C fire clay bricks to 1430°C ceramic fibre, we stock materials rated for the most demanding thermal applications.',
   },
 ]
 
@@ -36,11 +36,11 @@ export default function WhyChooseUs() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="section-tag text-accent">Value Proposition</span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-            Setting the Benchmark in Industrial Engineering Supply
+            Setting the Benchmark in Insulation &amp; Refractory Supply
           </h2>
           <p className="text-lg text-gray-300 leading-relaxed">
-            {SITE_CONFIG.name} partners with industrial operators to deliver maximum uptime,
-            reliable equipment, and precision engineering across {SITE_CONFIG.serviceArea}.
+            {SITE_CONFIG.name} partners with industrial operators to deliver maximum thermal efficiency,
+            durable refractory linings, and reliable material supply across {SITE_CONFIG.serviceArea}.
           </p>
         </div>
 

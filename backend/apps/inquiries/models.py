@@ -26,6 +26,13 @@ class Inquiry(models.Model):
         ('technical', 'Technical Support'),
     ]
 
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('normal', 'Normal'),
+        ('high', 'High'),
+        ('urgent', 'Urgent'),
+    ]
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     ticket_number = models.CharField(max_length=50, unique=True, db_index=True)
 
@@ -55,6 +62,9 @@ class Inquiry(models.Model):
         max_length=30, choices=STATUS_CHOICES, default='new', db_index=True
     )
     admin_notes = models.TextField(blank=True)
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='normal', db_index=True)
+    quoted_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    quoted_currency = models.CharField(max_length=8, default='KES')
     assigned_to = models.ForeignKey(
         'accounts.ZencoUser', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='assigned_inquiries'

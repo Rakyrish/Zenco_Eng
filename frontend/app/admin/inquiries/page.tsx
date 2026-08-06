@@ -319,9 +319,25 @@ export default function AdminInquiriesPage() {
               </div>
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 text-[10px] text-green-600 font-semibold bg-green-50/50 dark:bg-green-950/10 p-2 rounded-xl">
-            <ShieldCheck size={14} /> Resend API connection status: ACTIVE
-          </div>
+          {(() => {
+            const rate = stats?.email_delivery_success_rate
+            const hasData = !!stats && stats.total_inquiries > 0
+            const status = !hasData ? 'No data yet' : (rate ?? 0) >= 90 ? 'ACTIVE' : (rate ?? 0) >= 50 ? 'DEGRADED' : 'FAILING'
+            const tone = !hasData
+              ? 'text-gray-500 bg-gray-50/50 dark:bg-gray-800/40'
+              : status === 'ACTIVE'
+                ? 'text-green-600 bg-green-50/50 dark:bg-green-950/10'
+                : status === 'DEGRADED'
+                  ? 'text-amber-600 bg-amber-50/50 dark:bg-amber-950/10'
+                  : 'text-red-600 bg-red-50/50 dark:bg-red-950/10'
+            return (
+              <div className={`mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 text-[10px] font-semibold p-2 rounded-xl ${tone}`}>
+                <ShieldCheck size={14} />
+                Resend delivery status: {status}
+                {hasData && <span className="text-gray-400 font-normal">(based on {rate}% of {stats!.total_inquiries} notifications sent)</span>}
+              </div>
+            )
+          })()}
         </div>
       </div>
 

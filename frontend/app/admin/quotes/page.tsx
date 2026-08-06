@@ -5,8 +5,8 @@ import { Search, FileText, Download, Briefcase, Plus, User, Phone, Mail, Buildin
 import StatusBadge from '@/components/admin/ui/StatusBadge'
 import Pagination from '@/components/admin/ui/Pagination'
 import { useDebounce, useToast } from '@/lib/admin/hooks'
-import { getAdminQuotes, updateQuoteStatus } from '@/lib/admin/api'
-import type { AdminQuote } from '@/lib/admin/types'
+import { getAdminQuotes, updateQuoteStatus, updateQuotePriority, sendOfficialQuote } from '@/lib/admin/api'
+import type { AdminQuote, QuotePriority } from '@/lib/admin/types'
 
 const STATUS_FILTERS = ['All', 'pending', 'reviewing', 'quoted', 'accepted', 'rejected', 'expired']
 const PRIORITY_FILTERS = ['All', 'low', 'normal', 'high', 'urgent']
@@ -26,7 +26,7 @@ export default function AdminQuotesPage() {
   const [submittingQuote, setSubmittingQuote] = useState(false)
 
   const dSearch = useDebounce(search)
-  const { success } = useToast()
+  const { success, error } = useToast()
 
   useEffect(() => {
     getAdminQuotes().then(data => setQuotes(data.results)).catch(() => setQuotes([]))
@@ -57,30 +57,51 @@ export default function AdminQuotesPage() {
     success('Status Updated', `Quote request status changed to ${status}`)
   }
 
-  const handleSendOfficialQuote = (e: React.FormEvent) => {
+  const handleSendOfficialQuote = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedQuote || !quoteAmount) return
     setSubmittingQuote(true)
 
-    setTimeout(() => {
-      setQuotes(prev =>
-        prev.map(q =>
-          q.id === selectedQuote.id
-            ? {
-                ...q,
-                status: 'quoted',
-                quoted_amount: parseFloat(quoteAmount),
-                admin_notes: adminNotes,
-                updated_at: new Date().toISOString(),
-              }
-            : q
-        )
-      )
-      success('Quote Sent', `Official quote of ${selectedQuote.currency} ${parseFloat(quoteAmount).toLocaleString()} dispatched to ${selectedQuote.email}`)
-      setSubmittingQuote(false)
+    const amount = parseFloat(quoteAmount)
+    const productLines = selectedQuote.items
+      .map(item => `- ${item.product_name}${item.quantity ? ` (${item.quantity}${item.unit ? ` ${item.unit}` : ''})` : ''}`)
+      .join('\n')
+    const message = [
+      `Thank you for your inquiry, ${selectedQuote.full_name}.`,
+      '',
+      `Please find your official quotation below:`,
+      '',
+      `Quoted Amount: ${selectedQuote.currency} ${amount.toLocaleString()}`,
+      '',
+      'Requested products:',
+      productLines,
+      ...(adminNotes ? ['', adminNotes] : []),
+      '',
+      'This quotation is valid for 30 days from the date of this email. Please contact us with any questions.',
+    ].join('\n')
+
+    try {
+      const updated = await sendOfficialQuote(selectedQuote.id, {
+        amount,
+        currency: selectedQuote.currency,
+        message,
+      })
+      setQuotes(prev => prev.map(q => (q.id === updated.id ? updated : q)))
+      success('Quote Sent', `Official quote of ${selectedQuote.currency} ${amount.toLocaleString()} dispatched to ${selectedQuote.email}`)
       setSelectedQuote(null)
       setQuoteAmount('')
-    }, 1000)
+      setAdminNotes('')
+    } catch (err) {
+      error('Failed to Send Quote', err instanceof Error ? err.message : 'Could not send the quote email.')
+    } finally {
+      setSubmittingQuote(false)
+    }
+  }
+
+  const handleUpdatePriority = async (id: string, priority: QuotePriority) => {
+    const updated = await updateQuotePriority(id, priority)
+    setQuotes(prev => prev.map(q => (q.id === id ? updated : q)))
+    if (selectedQuote?.id === id) setSelectedQuote(updated)
   }
 
   const handleExportCSV = () => {
@@ -282,6 +303,26 @@ export default function AdminQuotesPage() {
                       }`}
                     >
                       {st.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Priority pills control */}
+              <div className="bg-gray-50 dark:bg-gray-800/40 rounded-2xl p-4 space-y-2">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Priority</p>
+                <div className="flex flex-wrap gap-2">
+                  {(['low', 'normal', 'high', 'urgent'] as const).map(pr => (
+                    <button
+                      key={pr}
+                      onClick={() => handleUpdatePriority(selectedQuote.id, pr)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                        selectedQuote.priority === pr
+                          ? 'bg-[#F26C0C] text-white border-transparent'
+                          : 'bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-800 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pr.toUpperCase()}
                     </button>
                   ))}
                 </div>

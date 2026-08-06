@@ -5,14 +5,14 @@ import { Package, Search, Plus, Minus, Check, RefreshCw, AlertTriangle, ArrowUpR
 import StatusBadge from '@/components/admin/ui/StatusBadge'
 import Pagination from '@/components/admin/ui/Pagination'
 import { useDebounce, useToast } from '@/lib/admin/hooks'
-import { getInventory, updateInventoryStock } from '@/lib/admin/api'
-import type { InventoryItem } from '@/lib/admin/types'
+import { getInventory, updateInventoryStock, getAdminCategories } from '@/lib/admin/api'
+import type { InventoryItem, AdminProductCategory } from '@/lib/admin/types'
 
-const CATEGORIES = ['All', 'Water Treatment', 'Solvents & Thinners', 'Cleaning & Disinfection', 'Paints & Coatings']
 const FILTER_STOCK_LEVELS = ['All', 'low', 'normal', 'out_of_stock']
 
 export default function AdminInventoryPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [productCategories, setProductCategories] = useState<AdminProductCategory[]>([])
 
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
@@ -28,7 +28,10 @@ export default function AdminInventoryPage() {
 
   useEffect(() => {
     getInventory().then(data => setInventory(data.results)).catch(() => setInventory([]))
+    getAdminCategories().then(setProductCategories).catch(() => setProductCategories([]))
   }, [])
+
+  const categories = ['All', ...productCategories.map(c => c.name)]
 
   const filtered = inventory.filter(item => {
     const matchSearch =
@@ -174,7 +177,7 @@ export default function AdminInventoryPage() {
                 onChange={e => { setCategoryFilter(e.target.value); setPage(1) }}
                 className="text-xs bg-transparent font-bold text-gray-700 dark:text-gray-200 focus:outline-none cursor-pointer"
               >
-                {CATEGORIES.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
+                {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
               </select>
             </div>
             <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700">

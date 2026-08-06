@@ -23,16 +23,16 @@ export function productUrl(product?: Pick<ProductListItem, 'slug'>) {
   return product?.slug ? `${SITE_CONFIG.url}/products/${product.slug}` : `${SITE_CONFIG.url}/products`
 }
 
-export function whatsappMessage(product?: Pick<ProductListItem, 'name' | 'slug' | 'category_name'>, context = 'product inquiry') {
+export function whatsappMessage(product?: Pick<ProductListItem, 'name' | 'slug'> & { display_name?: string; category_name?: string }, context = 'product inquiry') {
   if (!product) {
-    return `Hello ${SITE_CONFIG.name}, I am interested in your industrial equipment products. Please provide catalog and quotation assistance.`
+    return `Hello ${SITE_CONFIG.name}, I am interested in your refractory and insulation products. Please provide catalog and quotation assistance.`
   }
 
   return [
-    `Hello ${SITE_CONFIG.name}, I am interested in ${product.name}.`,
+    `Hello ${SITE_CONFIG.name}, I am interested in ${product.display_name || product.name}.`,
     '',
     `Product: ${productUrl(product)}`,
-    `Category: ${product.category_name || 'Industrial equipment'}`,
+    `Category: ${product.category_name || 'Refractory & insulation'}`,
     `Inquiry context: ${context}`,
     '',
     'Please provide a quotation, availability, packaging options, and delivery details.',
@@ -59,7 +59,7 @@ function trackWhatsAppClick(source: string, productSlug?: string) {
   })
 }
 
-export function whatsappHref(product?: Pick<ProductListItem, 'name' | 'slug' | 'category_name'> | string, context = 'product inquiry') {
+export function whatsappHref(product?: Pick<ProductListItem, 'name' | 'slug'> & { display_name?: string; category_name?: string } | string, context = 'product inquiry') {
   const message = typeof product === 'string'
     ? `Hello ${SITE_CONFIG.name}, I am interested in ${product}. Please provide a quotation, availability, packaging options, and delivery details.`
     : whatsappMessage(product, context)
@@ -69,11 +69,18 @@ export function whatsappHref(product?: Pick<ProductListItem, 'name' | 'slug' | '
   const slug = typeof product === 'object' && product?.slug ? product.slug : undefined
   trackWhatsAppClick(context, slug)
 
+  const productLabel = typeof product === 'object' ? (product?.display_name || product?.name) : undefined
   return number
     ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
-    : `/contact${typeof product === 'object' && product?.name ? `?type=quote&product=${encodeURIComponent(product.name)}` : ''}`
+    : `/contact${productLabel ? `?type=quote&product=${encodeURIComponent(productLabel)}` : ''}`
 }
 
-export function productAlt(product: Pick<ProductListItem, 'name' | 'category_name'>) {
-  return `${product.name} industrial equipment supplied by ${SITE_CONFIG.name} in ${product.category_name}`
+export function productAlt(product: { name: string; display_name?: string; category_name?: string; category?: string | { name?: string }; schema_data?: Record<string, unknown> }) {
+  const customAlt = typeof product.schema_data?.image_alt_text === 'string' ? product.schema_data.image_alt_text.trim() : ''
+  if (customAlt) return customAlt
+  const label = product.display_name || product.name
+  const categoryLabel = product.category_name || (typeof product.category === 'object' ? product.category?.name : undefined)
+  return categoryLabel
+    ? `${label} refractory & insulation product supplied by ${SITE_CONFIG.name} in ${categoryLabel}`
+    : `${label} refractory & insulation product supplied by ${SITE_CONFIG.name}`
 }

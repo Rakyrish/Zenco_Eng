@@ -197,7 +197,7 @@ export default function ProductDetailExperience({
 
               <h1 className="max-w-3xl text-3xl font-black leading-tight text-primary md:text-5xl">{displayName}</h1>
               <p className="mt-4 max-w-3xl text-lg font-semibold leading-relaxed text-zinc-600">{product.short_description}</p>
-              {product.price_per_unit != null && (
+              {SITE_CONFIG.publishPrices && product.price_per_unit != null && (
                 <p className="mt-3 text-2xl font-black text-primary">
                   From {product.price_currency || SITE_CONFIG.currency} {Number(product.price_per_unit).toLocaleString()}
                   <span className="ml-2 text-sm font-semibold text-zinc-500">per unit — request a bulk quote</span>

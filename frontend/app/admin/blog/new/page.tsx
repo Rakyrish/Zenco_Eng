@@ -237,13 +237,13 @@ export default function NewBlogPostPage() {
             <>
               <div>
                 <label className={labelCls}>Post Title *</label>
-                <input {...register('title')} placeholder="e.g. Motor Control Panel Wiring Best Practices" className={`${inputCls} text-lg font-semibold`} />
+                <input {...register('title')} placeholder="e.g. Refractory Castable Curing Best Practices" className={`${inputCls} text-lg font-semibold`} />
                 {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title.message}</p>}
               </div>
               <div className="grid md:grid-cols-2 gap-5">
                 <div>
                   <label className={labelCls}>Slug *</label>
-                  <input {...register('slug')} placeholder="motor-control-panel-wiring-best-practices" className={inputCls} />
+                  <input {...register('slug')} placeholder="refractory-castable-curing-best-practices" className={inputCls} />
                   {errors.slug && <p className="text-xs text-red-500 mt-1">{errors.slug.message}</p>}
                 </div>
                 <div>
@@ -494,13 +494,13 @@ export default function NewBlogPostPage() {
               <div className="space-y-4">
                 <div>
                   <label className={labelCls}>Topic / Keywords *</label>
-                  <textarea rows={3} value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="e.g. Preventive Maintenance and Alignment of Centrifugal Water Pumps in Kenya" className={inputCls} />
+                  <textarea rows={3} value={aiTopic} onChange={e => setAiTopic(e.target.value)} placeholder="e.g. Choosing the Right Refractory Bricks for Cement Kiln Burning Zones in Kenya" className={inputCls} />
                   <p className="text-[11px] text-gray-400 mt-1">Be descriptive. Mentioning specific standards, equipment, or locations yields the best technical results.</p>
                 </div>
 
                 <div>
                   <label className={labelCls}>Reference Image <span className="text-gray-400 font-normal">(Optional, Multi-modal)</span></label>
-                  <p className="text-[11px] text-gray-400 mb-2">Upload a machinery diagram, layout, or issue image. The AI will analyze it and integrate it into the article.</p>
+                  <p className="text-[11px] text-gray-400 mb-2">Upload a lining diagram, layout, or issue image. The AI will analyze it and integrate it into the article.</p>
                   <div className="relative border border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center hover:border-indigo-500/50 transition-colors cursor-pointer group">
                     {aiImagePreview ? (
                       <div className="relative inline-block">

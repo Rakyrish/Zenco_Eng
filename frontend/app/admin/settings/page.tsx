@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react'
 import { Settings, Save, Mail, Phone, MapPin, Building, Lock, RefreshCw, AlertTriangle, ShieldCheck } from 'lucide-react'
 import { useToast } from '@/lib/admin/hooks'
-import { getSiteSettings, syncGoogleSheets, updateSiteSetting } from '@/lib/admin/api'
+import { getSiteSettings, syncGoogleSheets, updateSiteSetting, changePassword } from '@/lib/admin/api'
 import { SITE_CONFIG } from '@/lib/constants'
 
 export default function AdminSettingsPage() {
-  const { success } = useToast()
+  const { success, error } = useToast()
   const [saving, setSaving] = useState(false)
   const [maintenanceMode, setMaintenanceMode] = useState(false)
   const [smsAlerts, setSmsAlerts] = useState(true)
@@ -45,20 +45,24 @@ export default function AdminSettingsPage() {
       success('Settings Saved', 'Corporate profile and system states synchronized successfully.')
   }
 
-  const handleUpdatePassword = (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
-      alert("New passwords don't match!")
+      error('Passwords Do Not Match', "New passwords don't match!")
       return
     }
     setSaving(true)
-    setTimeout(() => {
-      setSaving(false)
+    try {
+      await changePassword(currentPassword, newPassword)
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
       success('Security Updated', 'Your administrator password has been updated.')
-    }, 1000)
+    } catch (err) {
+      error('Could Not Update Password', err instanceof Error ? err.message : 'Please check your current password and try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleGoogleSheetsSync = async (direction: 'push' | 'pull') => {

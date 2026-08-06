@@ -6,26 +6,32 @@ import { Phone, Mail, MapPin, Linkedin, Facebook, Instagram, ArrowRight, Chevron
 import { SITE_CONFIG } from '@/lib/constants'
 import { FaTiktok } from "react-icons/fa";
 import Logo from '@/components/shared/Logo'
-import { getCategories } from '@/lib/api'
+import { getCategories, subscribeToNewsletter } from '@/lib/api'
 import type { Category } from '@/types'
 import { whatsappHref } from '@/components/products/product-helpers'
-import { message } from "antd";
 
 export default function Footer() {
   const year = new Date().getFullYear()
   const [categories, setCategories] = useState<Category[]>([])
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setMessage("");
-    setEmail("");
-
-    setIsSubmitting(false);
-    // message.success('Email sent successfully');
+    setStatus('idle');
+    try {
+      await subscribeToNewsletter(email, '/footer');
+      setStatus('success');
+      setEmail('');
+    } catch {
+      setStatus('error');
+      setErrorMessage('Could not subscribe right now. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   useEffect(() => {
@@ -44,27 +50,37 @@ export default function Footer() {
                 Get the latest engineering news and product updates.
               </p>
             </div>
-            <form
-              className="flex w-full md:w-auto gap-2"
-              onSubmit={handleSubmit}
-            >
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 md:w-72 px-4 py-2.5 rounded-xl bg-[#292929] border border-[#F5D33F]
-                           text-white placeholder:text-[#fff] text-sm
-                           focus:outline-none focus:ring-2 focus:ring-accent/50 focus:bg-[#292929]/75 transition-all"
-                required
-              />
-              <button
-                type="submit"
-                className="btn bg-accent hover:bg-accent-500 text-white px-5 py-2.5 text-sm font-semibold rounded-xl transition-all hover:shadow-glow-accent flex-shrink-0"
-              >
-                {isSubmitting ? 'Subscribing...' : 'Subscribe'}
-              </button>
-            </form>
+            <div className="w-full md:w-auto">
+              {status === 'success' ? (
+                <p className="text-sm text-[#292929] font-semibold">You&apos;re subscribed — thank you!</p>
+              ) : (
+                <form
+                  className="flex w-full md:w-auto gap-2"
+                  onSubmit={handleSubmit}
+                >
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 md:w-72 px-4 py-2.5 rounded-xl bg-[#292929] border border-[#F5D33F]
+                               text-white placeholder:text-[#fff] text-sm
+                               focus:outline-none focus:ring-2 focus:ring-accent/50 focus:bg-[#292929]/75 transition-all"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn bg-accent hover:bg-accent-500 text-white px-5 py-2.5 text-sm font-semibold rounded-xl transition-all hover:shadow-glow-accent flex-shrink-0 disabled:opacity-60"
+                  >
+                    {isSubmitting ? 'Subscribing...' : 'Subscribe'}
+                  </button>
+                </form>
+              )}
+              {status === 'error' && (
+                <p className="text-xs text-red-600 font-semibold mt-1.5">{errorMessage}</p>
+              )}
+            </div>
           </div>
         </div>
       </div>

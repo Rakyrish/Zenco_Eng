@@ -14,11 +14,11 @@ export default function CTABanner() {
 
       <div className="container-lg relative z-10 text-center max-w-4xl mx-auto py-12 px-6">
         <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 leading-tight">
-          Ready to Power Your Operations with the Right Equipment?
+          Ready to Protect Your Plant with the Right Refractory &amp; Insulation?
         </h2>
         <p className="text-lg text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed">
-          Partner with {SITE_CONFIG.name} for reliable equipment supply, expert installation,
-          and ongoing maintenance support across {SITE_CONFIG.serviceArea}.
+          Partner with {SITE_CONFIG.name} for reliable refractory and insulation material supply,
+          technical specification support, and installation guidance across {SITE_CONFIG.serviceArea}.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

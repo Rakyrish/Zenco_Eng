@@ -42,7 +42,7 @@ CMD ["gunicorn", "config.wsgi:application", \
      "--bind", "0.0.0.0:8000", \
      "--workers", "4", \
      "--worker-class", "sync", \
-     "--timeout", "60", \
+     "--timeout", "150", \
      "--log-level", "info", \
      "--access-logfile", "-", \
      "--error-logfile", "-"]
